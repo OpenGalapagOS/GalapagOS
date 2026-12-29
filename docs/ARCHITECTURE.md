@@ -139,7 +139,7 @@ flowchart TB
 | CoreImage | CoreImage, ImageIO, Accelerate, PDFKit | 그림 자료를 다루는 것끼리 묶음 | 새로 | 앱이 요구할 때 |
 | CoreServices | LaunchServices, Security, CFNetwork, SystemConfiguration, IOKit의 앱 쪽 | 앱이 시스템에 묻는 일 | 새로. Security 등은 Apple 공개 소스에 패치 | G7 |
 | launchd | launchd, libxpc, `cfprefsd`, `pboard`, 알림과 글꼴 서비스 | 모두 launchd가 켜고 XPC로 말함 | 새로 | G4 |
-| indium | Metal, MetalKit, 셰이더 번역 | 원본의 이름을 유지 | indium의 fork | DSX의 `subsystems/dsg/metal`에 있는 것을 옮김 |
+| Indium | Metal, MetalKit, 셰이더 번역 | 원본의 이름을 쓰되 Metal과 맞게 첫 글자를 대문자로 | indium의 fork | DSX의 `subsystems/dsg/metal`에 있는 것을 옮김 |
 | Desktop | 바탕화면, 앱 막대, 앱 목록, 메뉴 막대, 파일 관리자, iPadOS와 iOS의 홈 화면 | 우리 디자인의 프로그램들 | 새로 | 마지막 |
 
 fork는 소유자의 지시(2026-12-30)로 표의 때보다 먼저 만든다.
@@ -177,7 +177,7 @@ systems/image/               이미지 만들기와 함께 도는 시험
 |---|---|
 | `systems/base/` | Libsystem. 커널은 DSX가 짓고, 여기에는 그 판만 고정한다 |
 | `systems/services/` | launchd, CoreServices |
-| `systems/graphics/` | indium, WindowServer |
+| `systems/graphics/` | Indium, WindowServer |
 | `systems/media/` | AVFoundation |
 | `systems/frameworks/` | Foundation, AppKit, UIKit, OpenSwiftUI, CoreImage |
 | `systems/desktop/` | Desktop |
