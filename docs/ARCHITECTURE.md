@@ -168,7 +168,7 @@ systems/graphics/            그림과 화면(3.3)
 systems/media/               소리와 영상(3.4)
 systems/frameworks/          앱 프레임워크(3.2)
 systems/desktop/             데스크톱 환경(3.6)
-systems/image/               이미지 만들기와 함께 도는 시험
+systems/image/               계층마다의 패키지와 이미지 만들기, 함께 도는 시험
 ```
 
 폴더는 첫 파일을 가져오는 변경이 만든다. 지금 있는 것은 `systems/versions.toml`이다.
@@ -193,3 +193,59 @@ systems/image/               이미지 만들기와 함께 도는 시험
 앱은 `apps/<이름>/`에 둔다. 바탕화면, 앱 막대, 홈 화면처럼 시스템의 화면인 것은 앱이 아니라 `systems/desktop/`이다.
 
 나머지는 `scripts/`(판을 받고 확인하는 도구. 시험은 `scripts/tests/`에 있고 `scripts/test.sh`가 모두 돌린다), `docs/`(기획 문서. `docs/locales/`의 README 번역만 `main`에도 있다), `.github/`(브랜치를 옮기는 스크립트와 작업, README의 그림)다.
+
+## 7. 계층
+
+사용자가 하나씩 바꾸는 단위다(INTENT D13). DSX의 INTENT D14의 표에서 시작해, 레포와 공개된 소스를 보고 고쳤다. `systems/`의 폴더(§6)는 짓는 자리이고 계층과 하나씩 맞지 않는다.
+
+**고르지 않는 것:**
+
+| 이름 | 들어가는 것 | 레포 |
+|---|---|---|
+| 고정된 바탕 | dyld, libSystem과 그 구성원(libdispatch, libxpc 포함), libobjc, Swift 런타임, 그리고 libSystem 안에 짝이 있는 서비스인 launchd, `notifyd`, `logd`(제안, PROJECT Q7) | Libsystem, launchd. Swift 런타임은 판 고정 |
+
+**고르는 것:**
+
+| 계층 | 들어가는 것 | 레포 | `systems/` | 다른 계층에 내보이는 것 |
+|---|---|---|---|---|
+| Foundation | CoreFoundation, Foundation, Combine, CFNetwork, CoreData, 설정(`cfprefsd`) | Foundation. CFNetwork는 CoreServices, CoreData는 AppKit, `cfprefsd`는 launchd 레포에서 | `frameworks` | CF와 Foundation의 공개 API, 상수 문자열의 클래스 |
+| 그리기 | CoreGraphics, CoreText, QuartzCore, Metal, CoreImage, ImageIO | AppKit(앞의 셋), Indium, CoreImage | `graphics`, `frameworks` | 그림, 글자, 레이어, GPU의 공개 API |
+| AppKit과 창 | AppKit, CoreAutoLayout, PDFKit, WindowServer, SkyLight | AppKit, WindowServer, CoreImage(PDFKit) | `frameworks`, `graphics` | AppKit의 공개 API. 데스크톱에 주는 창의 약속(§5) |
+| UIKit | UIKit, iOS 앱의 시작 | UIKit | `frameworks` | UIKit의 공개 API |
+| SwiftUI | SwiftUI, AttributeGraph | OpenSwiftUI | `frameworks` | SwiftUI의 공개 API |
+| 소리와 영상 | CoreAudio, AudioToolbox, CoreMedia, CoreVideo, VideoToolbox, AVFoundation | AVFoundation | `media` | 저마다의 공개 API |
+| 시스템 서비스 | LaunchServices, Security, SystemConfiguration, IOKit의 앱 쪽과 그 서비스, `pboard`, 글꼴 서비스 | CoreServices, launchd | `services` | 저마다의 공개 API |
+| 웹 | WebKit | 없음. 판을 고정하고 화면 연결만 새로 쓴다 | `frameworks` | WebKit의 공개 API |
+| 데스크톱 | 앱 런처, 앱 막대, 메뉴 막대, 파일 관리자, 설정 | Desktop | `desktop`, `apps/` | 없음 |
+| 스토어 | App Store | 없음. 우리 것은 만들지 않는다(INTENT D1) | 없음 | 없음 |
+
+Accelerate는 어느 계층에도 기대지 않는 공개 API이므로 고정된 바탕과 함께 싣는다.
+
+### 함께 바뀌는 것
+
+우리 것이 공개 API만 부르면 아래 계층은 어느 쪽이든 된다. 반대로 Apple의 것은 다른 계층의 비공개 이름을 부르므로 그 계층도 Apple의 것이어야 한다(DSX R34의 4). 그래서 "이 계층을 Apple의 것으로 하면 저 계층도"가 한쪽으로만 정해진다.
+
+처음의 묶음은 추정이고, DSX가 Apple의 파일을 사용자의 컴퓨터에서 읽어 확인한다.
+
+| Apple의 것으로 고른 계층 | 함께 Apple의 것이 되는 계층 |
+|---|---|
+| 그리기 | Foundation, 시스템 서비스 |
+| AppKit과 창 | 그리기와 그것이 데려오는 것 |
+| UIKit | AppKit과 그것이 데려오는 것 |
+| SwiftUI | AppKit, UIKit과 그것이 데려오는 것 |
+| 데스크톱 | AppKit, SwiftUI와 그것이 데려오는 것 |
+
+**WindowServer가 AppKit과 한 계층인 까닭:** 창을 만드는 공개 API는 AppKit뿐이고, 그 아래의 SkyLight는 공개되지 않았다. 그래서 AppKit과 WindowServer 사이에는 공개된 경계가 없다.
+
+**그리기와 창의 경계(제안):** AppKit이 QuartzCore의 공개 클래스 `CARenderer`로 레이어를 텍스처에 그리고, 그것을 WindowServer에 넘긴다. 그러면 그리기 계층이 어느 쪽이든 우리 AppKit이 돈다. 이 길로 속도와 애니메이션이 되는지는 G6에서 먼저 시험한다. 안 되면 두 계층을 묶는다.
+
+**데스크톱:** §5의 세 약속은 우리가 정한 것이다. AppKit과 창이 Apple의 것이면 우리 데스크톱은 창의 목록을 얻는 다른 길이 있어야 한다.
+
+### 계층을 바꿀 때 시험하는 것
+
+| 시험 | 하는 곳 |
+|---|---|
+| 우리 계층이 다른 계층의 공개되지 않은 이름과 메시지를 쓰지 않는가(O-FR-20) | GalapagOS, 레포마다 |
+| 계층 하나를 우리가 쓴 대역으로 바꾸어도 나머지가 시작하고 자기 시험을 통과하는가 | GalapagOS, `systems/image/` |
+| 패키지를 뺐다가 넣으면 이미지가 처음과 같은가(O-FR-19) | GalapagOS, `systems/image/` |
+| Apple의 것을 끼웠을 때 없는 기호가 무엇인가, 앱과 데이터가 그대로인가 | DSX. Apple의 파일이 있는 사용자의 컴퓨터에서만 할 수 있다 |

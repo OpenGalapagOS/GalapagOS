@@ -189,3 +189,28 @@ GitHub에서 도는 작업(`test-dsg-userland.yml`)의 실행 기록은 2026-12-
 - **서비스의 대역:** 그대로 두었다. launchd 레포가 생길 때 바뀐다.
 - **`libcorecrypto`:** 난수는 커널의 `getentropy(2)`로 답한다. 해시(SHA-1, SHA-256, SHA-384)는 아직 없고, 부르면 이름을 말하고 끝난다. **ARM용을 짓기 전에 해시가 있어야 한다.** libmalloc은 Intel에서는 xzone malloc을 켜지 않지만(`src/malloc_config.c`), ARM에서는 켜고, 그 시작에서 SHA-256을 부른다(`src/xzone_malloc/xzone_malloc.c`).
 - **새로 쓴 헤더:** `include/corecrypto/`의 함수는 Libc, libmalloc, dyld, Libsystem이 부르는 것뿐임을 확인했다. 규칙은 그 레포의 `patches/README.md`에 있다.
+
+## R6. 계층을 나눌 수 있는 자리 (2026-12-30)
+
+질문: DSX의 INTENT D14가 정한 계층(develop `b956061`)이 우리 레포와 맞는가. 공개된 소스에서 서로 떼어 쓸 수 없는 것은 무엇인가.
+
+방법: 고정한 소스에서 서로의 비공개 헤더와 함수를 부르는 곳을 찾았다. 공개되지 않은 프레임워크는 볼 수 없으므로 그쪽은 추정이라고 적는다. Apple의 바이너리는 보지 않았다.
+
+| 자리 | 본 것 | 뜻 |
+|---|---|---|
+| dyld와 libobjc | libobjc가 비공개 헤더 `mach-o/dyld_priv.h`의 `_dyld_objc_register_callbacks`로 자기를 dyld에 등록한다(`objc4/runtime/objc-os.mm`) | 둘은 한 판이어야 한다 |
+| libobjc와 libSystem | libdispatch의 시작이 `_objc_init()`을 부른다(`libdispatch/src/object.m`) | libSystem이 시작할 때 libobjc가 함께 시작한다. Objective-C 런타임만 따로 바꿀 수 없다 |
+| Swift 런타임과 dyld, libobjc | `objc/objc-internal.h`를 쓰고 `_dyld_find_protocol_conformance`를 부른다(`stdlib/public/runtime/ImageInspectionMachO.cpp`, `ProtocolConformance.cpp`) | dyld, libobjc와 함께 둔다 |
+| libxpc와 libSystem | libxpc는 libSystem의 구성원이고(`Libsystem/requiredlibs`), libSystem의 시작과 `fork(2)`가 그 비공개 함수를 부른다(`Libsystem/init.c`) | libxpc는 libSystem에서 뺄 수 없다 |
+| libxpc와 launchd | libxpc의 프로토콜은 공개되지 않았다. 둘이 같은 비공개 메시지를 쓴다 [추론] | launchd를 바꾸면 libSystem의 구성원도 바꾸어야 한다. 그래서 고정된 바탕에 둔다 |
+| 알림과 로그 | `libsystem_notify`, `libsystem_trace`, `libsystem_asl`도 libSystem의 구성원이고, 저마다의 서버와 비공개 메시지로 말한다 | 서버(`notifyd`, `logd`)는 libSystem과 같은 쪽이어야 한다 |
+| Apple의 계층과 우리 libSystem | Libsystem 레포의 `NOT_MADE`에 만들지 않은 구성원이 열넷 있다(`libcommonCrypto`, `libquarantine`, `libsystem_containermanager` 등) | Apple의 프레임워크가 이것을 부르면 시작하지 못한다 [추론]. DSX의 Q44가 풀 일에 든다 |
+| CoreGraphics, QuartzCore, WindowServer, AppKit | 모두 공개되지 않았다 | AppKit과 WindowServer가 비공개로 묶여 있다는 것은 DSX R34에 있다. 창을 만드는 공개 API가 AppKit뿐이므로 우리 것도 둘을 한 계층에 둔다. 그리기와 창 사이는 공개 클래스 `CARenderer`로 가를 수 있어 보인다 [추론] |
+| CoreFoundation과 `cfprefsd`, Foundation과 CFNetwork | 설정은 CoreFoundation이 `cfprefsd`에 비공개 메시지로 묻고, `NSURLSession`은 CFNetwork 안에 있다 [추론] | 한 계층에 둔다 |
+
+**DSX의 표와 다르게 본 것:**
+
+1. **Objective-C 런타임과 Swift 런타임은 고르는 계층에 들 수 없다.** dyld, libSystem과 비공개로 묶여 있고, dyld와 libSystem은 커널과 같은 판이어야 한다. DSX의 "바탕" 계층은 CoreFoundation과 Foundation만 남는다. 우리 문서의 "바탕"(SPEC §1)과 이름이 겹치므로 계층의 이름은 Foundation이라고 적는다.
+2. **launchd는 고르는 계층에 들기 어렵다.** 짝인 libxpc가 libSystem 안에 있다. 시스템 서비스 계층은 launchd가 띄우는 것으로 줄인다.
+3. **표에 없는 것이 있다.** dyld와 libSystem, WindowServer, CoreServices, CoreImage와 ImageIO, Accelerate, CFNetwork, Security, CoreData, Combine이다. 넣은 자리는 ARCHITECTURE §7에 있고, 근거가 없는 자리는 제안이다.
+4. **데스크톱만 따로 바꾸기는 어렵다.** DSX의 G-FR-9는 데스크톱을 바꿔도 다른 계층의 선택이 그대로라는 것을 수용 기준으로 둔다. Apple의 데스크톱 프로그램(Dock, Finder)은 Apple의 AppKit과 WindowServer를 비공개로 부를 것이므로 함께 바뀐다 [추론]. 같은 요구사항의 "함께 바뀌어야 하는 계층은 함께 바꾼다"와도 부딪친다.

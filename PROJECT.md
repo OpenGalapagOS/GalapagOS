@@ -57,6 +57,8 @@ DSX의 작업 계획 G2~G10을 그대로 따른다. 단계 번호는 DSX의 `PRO
 | Q3 | 배포할 블록 런타임. libclosure의 소스에는 사용을 허락하는 글이 없다(RESEARCH R4). 표시가 분명한 swift-corelibs-libdispatch의 것을 쓰자는 제안이 있다. ABI 차이를 먼저 보아야 한다 |
 | Q4 | CFNetwork를 무엇에서 시작할지. darling-cfnetwork는 쓸 수 없다(RESEARCH R3). Apple이 공개한 CFNetwork-129.20과 새로 쓴 것을 합치자는 제안이 있다 |
 | Q5 | ARM 코드 번역을 어느 레포가 맡는가. 격리 칸에 맞춰야 하므로 DSX의 일일 수 있다 |
+| Q7 | launchd, `notifyd`, `logd`를 고정된 바탕에 둘 것인가. 짝인 라이브러리(libxpc 등)가 libSystem 안에 있어 그쪽을 제안한다(RESEARCH R6). DSX의 INTENT D14는 "시스템 서비스" 계층에 두었다 |
+| Q8 | 계층을 나누는 자리(ARCHITECTURE §7)와, Apple의 것을 고르면 함께 바뀌는 묶음. 공개되지 않은 프레임워크 쪽은 추정이다 |
 
 ## DSX의 문서와 다른 것
 
@@ -68,6 +70,8 @@ DSX의 작업 계획 G2~G10을 그대로 따른다. 단계 번호는 DSX의 `PRO
 | Core Animation, CoreGraphics, CoreText | 직접 만든다 | AppKit의 fork에 포함된다 |
 | UIKit | 쓸 만한 공개 구현이 없다 | WinObjC를 먼저 검토한다 |
 | SwiftUI | OpenSwiftUI에서 상태와 레이아웃을 쓰고 그리는 층은 만든다 | OpenSwiftUI를 fork하고 AppKit과 Core Animation 위에 그리는 부분을 쓴다 |
+
+계층의 표(DSX INTENT D14)에서 다르게 본 것 넷은 RESEARCH R6에 있다.
 
 DSX의 코드에서 고칠 만한 것도 찾았다. PR은 아직 보내지 않았다.
 
