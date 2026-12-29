@@ -29,8 +29,9 @@ GalapagOS는 macOS용과 iOS용 앱이 부르는 사용자 영역입니다. 프�
 ## 상태
 
 아직 앱을 돌리지 못합니다. 판 고정과 아래의 스크립트는 구현되어 있습니다. 그것으로 짓는 것은 모두
-계획입니다. 가장 아래층(`dyld`, `libSystem`, `libobjc`)은 지금 DSX의 `subsystems/dsg/userland` 에서
-짓습니다.
+계획입니다. 가장 아래층(`dyld`, `libSystem`, `libobjc`)은
+[Libsystem](https://github.com/OpenGalapagOS/Libsystem)에서 끝까지 지어지고, 아직 실행해 보지는
+않았습니다.
 
 ## 구조
 

@@ -168,3 +168,24 @@ GitHub에서 도는 작업(`test-dsg-userland.yml`)의 실행 기록은 2026-12-
 - `libxpc`, `os_log`, `notify`, `asl`, 샌드박스, 설정은 "서비스가 없다"고 답하는 대역이다. 진짜는 launchd 레포의 일이다(G4).
 - `libcorecrypto`는 부르면 프로그램을 끝낸다. `arc4random(3)`과 `mkstemp(3)`도 그렇다.
 - `include/xpc/`와 `include/corecrypto/`의 헤더는 공개된 소스가 부르는 모양을 보고 새로 쓴 것이라고 `patches/README.md`가 적는다.
+
+### 옮긴 뒤 지은 결과 (2026-12-30)
+
+[Libsystem 레포](https://github.com/OpenGalapagOS/Libsystem)로 옮기고 이 작업 컴퓨터(Ubuntu 24.04, clang과 lld 20.1.2)에서 `build.py check`를 돌렸다. **끝까지 지어졌다.** Mac, Xcode, SDK는 쓰지 않았다.
+
+| 본 것 | 결과 |
+|---|---|
+| 컴파일 | 파일 2,218개 모두 |
+| 링크 | dyld, libSystem과 그 구성원 스물다섯, libobjc, libc++, libc++abi, `hello`. 풀리지 않은 기호가 없다 |
+| 지은 파일의 검사(`tools/check.py`) | 모두 통과 |
+| 다시 지었을 때 | 다른 폴더에서 한 번 더 지은 31개 파일이 바이트까지 같다. 처음에는 dyld 하나가 달랐다. 타입의 배치로 만드는 번호에 폴더의 이름이 들어가서였고, 고쳤다(Libsystem PR #2) |
+| 걸린 시간 | 프로세서 넷에서 약 2분 |
+
+아직 실행해 보지는 않았다. DSG의 커널이 프로그램을 돌릴 수 있어야 하고(DSX의 G1), 그래서 O-FR-6의 첫 수용 기준 가운데 남은 것은 Swift 런타임이다.
+
+위의 "옮기기 전에 풀 것"은 이렇게 되었다.
+
+- **DSX의 커널 폴더:** 기대지 않는다. mig와 Availability 헤더를 고정한 소스에서 직접 만든다(`tools/host.py`). 커널을 설정하거나 지을 필요가 없었고, tcsh와 BearSSL도 필요 없다. 판은 이 레포의 `systems/versions.toml`에서 읽는다.
+- **서비스의 대역:** 그대로 두었다. launchd 레포가 생길 때 바뀐다.
+- **`libcorecrypto`:** 난수는 커널의 `getentropy(2)`로 답한다. 해시(SHA-1, SHA-256, SHA-384)는 아직 없고, 부르면 이름을 말하고 끝난다. **ARM용을 짓기 전에 해시가 있어야 한다.** libmalloc은 Intel에서는 xzone malloc을 켜지 않지만(`src/malloc_config.c`), ARM에서는 켜고, 그 시작에서 SHA-256을 부른다(`src/xzone_malloc/xzone_malloc.c`).
+- **새로 쓴 헤더:** `include/corecrypto/`의 함수는 Libc, libmalloc, dyld, Libsystem이 부르는 것뿐임을 확인했다. 규칙은 그 레포의 `patches/README.md`에 있다.
