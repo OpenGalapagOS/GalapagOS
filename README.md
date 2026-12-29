@@ -29,8 +29,8 @@ and checks them. Each framework is to have a repository of its own.
 ## Status
 
 No app runs yet. The pins and the scripts below are implemented. Everything that is built from them
-is planned. The lowest layer (`dyld`, `libSystem`, `libobjc`) is built in DSX today, in
-`subsystems/dsg/userland`.
+is planned. The lowest layer (`dyld`, `libSystem`, `libobjc`) builds to the end in
+[Libsystem](https://github.com/OpenGalapagOS/Libsystem), and has not been started yet.
 
 ## Architecture
 

@@ -27,8 +27,8 @@ DSX의 작업 계획 G2~G10을 그대로 따른다. 단계 번호는 DSX의 `PRO
 
 | 단계 | 할 일 | 레포 | 요구사항 | 상태 또는 기다리는 것 |
 |---|---|---|---|---|
-| G2 | 바탕을 Apple의 SDK 없이 짓는다 | GalapagOS, Libsystem | O-FR-3, O-FR-6, O-FR-7 | 진행 중. 판 고정과 확인은 이 레포에 있다. 짓는 코드는 DSX의 `subsystems/dsg/userland`에 있고, 끝까지 지어진 기록은 찾지 못했다(RESEARCH R5) |
-| G3 | Metal | indium | O-FR-15 | DSX의 `subsystems/dsg/metal`에 첫 부분이 있다 |
+| G2 | 바탕을 Apple의 SDK 없이 짓는다 | GalapagOS, Libsystem | O-FR-3, O-FR-6, O-FR-7 | 진행 중. Libsystem 레포에서 x86_64용이 끝까지 지어진다(RESEARCH R5). 남은 것은 Swift 런타임, 해시, ARM용이다 |
+| G3 | Metal | Indium | O-FR-15 | DSX의 `subsystems/dsg/metal`에 첫 부분이 있다 |
 | G4 | 첫 프로그램을 XNU 위에서 돌리기, launchd | launchd, GalapagOS(이미지) | O-FR-4, O-FR-8 | G2와 DSX의 G1 |
 | G5 | CoreFoundation, Foundation, Swift 런타임 | Foundation | O-FR-10 | G2 |
 | G6 | CoreGraphics, CoreText, Core Animation, WindowServer | AppKit, WindowServer | O-FR-11 | G3, G5 |
@@ -42,10 +42,11 @@ DSX의 작업 계획 G2~G10을 그대로 따른다. 단계 번호는 DSX의 `PRO
 
 | 작업 | 요구사항 | 상태 |
 |---|---|---|
-| Libsystem 레포를 만들고 DSX의 `subsystems/dsg/userland`를 옮긴다 | O-FR-6 | 시작하지 않았다. 옮기기 전에 풀 것은 RESEARCH R5에 있다 |
-| `systems/`의 층을 채운다. 첫 폴더는 Libsystem 레포를 불러 짓는 `systems/base/Libsystem/`이다. 자리는 ARCHITECTURE §6에 있다 | O-FR-4, O-FR-6 | Libsystem 레포를 기다린다 |
-| 바탕을 끝까지 지어 보고 결과를 RESEARCH에 적는다 | O-FR-6 | clang, lld, llvm 20과 tcsh, flex, unifdef, gawk이 필요하다 |
-| AppKit, OpenSwiftUI, indium을 fork하고 `sync` 브랜치를 둔다 | O-FR-5 | 소유자가 시켰다(2026-12-30) |
+| `systems/`의 층을 채운다. 첫 폴더는 Libsystem 레포를 불러 짓는 `systems/base/Libsystem/`이다. 자리는 ARCHITECTURE §6에 있다 | O-FR-4, O-FR-6 | 할 수 있다 |
+| 해시와 대칭 암호를 공개된 암호 라이브러리로 만든다. 어느 라이브러리를 쓸지 먼저 고른다 | O-FR-7 | ARM용 바탕이 이것을 기다린다 |
+| 바탕을 ARM(arm64)용으로 짓는다 | O-FR-6 | 해시가 먼저다 |
+| Swift 런타임을 짓는다 | O-FR-6 | 시작하지 않았다 |
+| AppKit, OpenSwiftUI, Indium을 fork하고 `sync` 브랜치를 둔다 | O-FR-5 | 소유자가 시켰다(2026-12-30) |
 
 ## 열린 질문
 
@@ -68,9 +69,10 @@ DSX의 작업 계획 G2~G10을 그대로 따른다. 단계 번호는 DSX의 `PRO
 | UIKit | 쓸 만한 공개 구현이 없다 | WinObjC를 먼저 검토한다 |
 | SwiftUI | OpenSwiftUI에서 상태와 레이아웃을 쓰고 그리는 층은 만든다 | OpenSwiftUI를 fork하고 AppKit과 Core Animation 위에 그리는 부분을 쓴다 |
 
-DSX의 코드에서 고칠 만한 것 둘도 찾았다. PR은 아직 보내지 않았다.
+DSX의 코드에서 고칠 만한 것도 찾았다. PR은 아직 보내지 않았다.
 
 - `dsx/kernel/xnu/build.sh`는 헤더만 만들 때도 `www.bearssl.org`에서 BearSSL을 받는다. 그 주소가 막힌 곳에서는 사용자 영역을 지을 수 없다.
+- `subsystems/dsg/userland/`의 코드는 Libsystem 레포로 옮겼다. DSX가 그것을 받아 쓰게 되면 지울 수 있다.
 - `subsystems/dsg/userland/tools/licences.py`는 libclosure의 채워지지 않은 머리말을 라이선스 글로 센다(RESEARCH R4).
 
 ## 다시 확인할 것

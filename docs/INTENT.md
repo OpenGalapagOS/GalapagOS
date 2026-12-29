@@ -61,7 +61,7 @@ SwiftUI도 결국 AppKit 위에서 그린다. AppKit이 CoreGraphics와 CoreText
 | 길 | 쓰는 때 |
 |---|---|
 | 판 고정과 패치 | 원본을 거의 안 고친다. Apple의 공개 소스와 swift-corelibs-foundation |
-| fork | 많이 고친다. AppKit, OpenSwiftUI, indium |
+| fork | 많이 고친다. AppKit, OpenSwiftUI, Indium |
 | 가져옴 | 고치지 않고 쓴다 |
 | 새로 | 공개된 구현이 없거나, 쓸 수 없는 라이선스다 |
 
@@ -117,7 +117,7 @@ SwiftMultiplatform은 보류다. GalapagOS에서 SwiftUI의 빈 부분(목록, �
 | 코드 | 라이선스 | 다루는 방법 |
 |---|---|---|
 | 새로 쓴 것 | Apache-2.0 | 별도 파일로 둔다 |
-| fork한 것(AppKit, OpenSwiftUI, indium) | 원본 그대로(MIT, 0BSD) | 고친 파일도 원본의 라이선스를 지킨다 |
+| fork한 것(AppKit, OpenSwiftUI, Indium) | 원본 그대로(MIT, 0BSD) | 고친 파일도 원본의 라이선스를 지킨다 |
 | Apple 공개 소스 | APSL 2.0 | 소스를 넣지 않고 받아 와 패치한다. 패치는 APSL로 공개한다 |
 | Darling 본체 | GPL-3.0 | 코드를 가져오지 않는다. 구조를 이해하는 데만 쓴다 |
 | GNUstep 라이브러리 | LGPL | 참고만 한다 |
@@ -131,7 +131,7 @@ Apple의 [상표 목록](https://www.apple.com/legal/intellectual-property/trade
 
 | 목록에 없음: 레포 이름으로 씀 | 목록에 있음: 다른 이름을 씀 |
 |---|---|
-| AppKit, UIKit, QuartzCore, AVFoundation, CoreImage | SwiftUI는 OpenSwiftUI, Metal은 indium |
+| AppKit, UIKit, QuartzCore, AVFoundation, CoreImage | SwiftUI는 OpenSwiftUI, Metal은 Indium |
 | | Core Animation, Quartz, Cocoa, Carbon, Finder, Launchpad는 쓰지 않음 |
 
 앱이 찾는 파일 이름(`SwiftUI.framework`, `Metal.framework`)은 호환을 위해 그대로 둔다. 레포마다 README의 첫머리에 Apple과 관계없는 독립 구현이라고 적는다.

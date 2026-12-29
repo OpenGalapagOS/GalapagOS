@@ -127,7 +127,7 @@ UIKit과 iOS 앱의 시작, 제스처를 만든다. x86 호스트에서는 arm64
 - 근거: INTENT D1, D5. DSX G-FR-4
 
 ### O-FR-15 Metal (`Draft`)
-indium의 fork가 앱의 `metallib`를 번역해 호스트의 Vulkan으로 그린다. 앱에는 `Metal.framework`로 보인다.
+Indium(indium의 fork)이 앱의 `metallib`를 번역해 호스트의 Vulkan으로 그린다. 앱에는 `Metal.framework`로 보인다.
 
 - 수용 기준: 앱이 싣고 온 `metallib`를 쓰는 시험 앱이 Windows와 Linux 호스트에서 그려진다.
 - 근거: INTENT D5. DSX G-FR-3
@@ -189,7 +189,7 @@ iCloud, App Store, 푸시처럼 Apple 서버에 묶인 기능은 만들지 않�
 | O-FR-2 | 호스트의 API를 부르지 않는다 | C6, D3 | 모두 | `Draft` |
 | O-FR-3 | 커널 한 판에 맞는 판으로 고정한다 | D2, D6 | GalapagOS | `Draft` |
 | O-FR-4 | 함께 도는 이미지를 만든다 | D6, D12 | GalapagOS | `Draft` |
-| O-FR-5 | fork는 원본을 계속 받는다 | D7 | AppKit, OpenSwiftUI, indium | `Draft` |
+| O-FR-5 | fork는 원본을 계속 받는다 | D7 | AppKit, OpenSwiftUI, Indium | `Draft` |
 | O-FR-6 | 바탕을 공개된 소스로 짓는다 | D5 | Libsystem | `Draft` |
 | O-FR-7 | 암호의 바탕을 새로 만든다 | C4, D5 | Libsystem | `Draft` |
 | O-FR-8 | 시스템 서비스 | D5 | launchd | `Draft` |
@@ -199,7 +199,7 @@ iCloud, App Store, 푸시처럼 Apple 서버에 묶인 기능은 만들지 않�
 | O-FR-12 | 글자 입력 | D8 | AppKit | `Draft` |
 | O-FR-13 | SwiftUI | D4, D5 | OpenSwiftUI | `Draft` |
 | O-FR-14 | iOS 앱 | D1, D5 | UIKit | `Draft` |
-| O-FR-15 | Metal | D5 | indium | `Draft` |
+| O-FR-15 | Metal | D5 | Indium | `Draft` |
 | O-FR-16 | 소리와 영상 | D5 | AVFoundation | `Draft` |
 | O-FR-17 | 데스크톱 환경 | D9 | Desktop | `Draft` |
 | O-FR-18 | Apple 서버 기능은 없다 | D1 | 모두 | `Draft` |
