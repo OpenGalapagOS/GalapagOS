@@ -16,11 +16,11 @@ class Pins(unittest.TestCase):
     def setUp(self):
         self.data = sources.load()
 
-    def test_g_fr7_the_pinned_kernel_is_the_one_supported(self):
+    def test_o_fr3_the_pinned_kernel_is_the_one_supported(self):
         xnu = next(s for s in self.data["source"] if s["name"] == "xnu")
         self.assertEqual(xnu["tag"], self.data["target"]["xnu"])
 
-    def test_x_nfr6_every_source_names_its_licence(self):
+    def test_o_nfr1_every_source_names_its_licence(self):
         self.assertEqual([s["name"] for s in self.data["source"] if not s["licence"].strip()], [])
 
     def test_unknown_name_is_refused(self):
@@ -34,7 +34,7 @@ class Repository(unittest.TestCase):
                              capture_output=True, text=True, check=True).stdout
         return [f for f in out.splitlines() if (ROOT / f).is_file()]
 
-    def test_g_fr6_no_file_under_apples_licence_is_in_the_repository(self):
+    def test_o_nfr1_no_file_under_apples_licence_is_in_the_repository(self):
         marker = "@APPLE_" + "LICENSE_HEADER_START@"
         found = [f for f in self.tracked() if not f.startswith("patches/")
                  and marker in (ROOT / f).read_text(encoding="utf-8", errors="replace")]
@@ -45,7 +45,7 @@ class Repository(unittest.TestCase):
                  if chr(0x2014) in (ROOT / f).read_text(encoding="utf-8", errors="replace")]
         self.assertEqual(found, [])
 
-    def test_both_readmes_open_with_the_independence_statement(self):
+    def test_o_nfr3_both_readmes_open_with_the_independence_statement(self):
         for name, words in (("README.md", "not affiliated with"),
                             ("docs/locales/README_ko.md", "독립")):
             opening = (ROOT / name).read_text(encoding="utf-8").split("\n## ")[0]
@@ -81,34 +81,34 @@ class Verification(unittest.TestCase):
     def verify(self):
         sources.verify_one(str(self.up), "v1", self.commit, self.dest)
 
-    def test_good(self):
+    def test_o_fr3_good(self):
         self.fetch()
         self.verify()
 
-    def test_not_fetched(self):
+    def test_o_fr3_not_fetched(self):
         with self.assertRaisesRegex(sources.PinError, "not fetched"):
             self.verify()
 
-    def test_edited_file(self):
+    def test_o_fr3_edited_file(self):
         self.fetch()
         (self.dest / "f").write_text("two\n")
         with self.assertRaisesRegex(sources.PinError, "differ"):
             self.verify()
 
-    def test_added_file(self):
+    def test_o_fr3_added_file(self):
         self.fetch()
         (self.dest / "g").write_text("x")
         with self.assertRaisesRegex(sources.PinError, "differ"):
             self.verify()
 
-    def test_moved_tag(self):
+    def test_o_fr3_moved_tag(self):
         self.fetch()
         self.add("two\n")
         self.git("tag", "-f", "-a", "v1", "-m", "v1")
         with self.assertRaisesRegex(sources.PinError, "upstream"):
             self.verify()
 
-    def test_wrong_commit(self):
+    def test_o_fr3_wrong_commit(self):
         self.fetch()
         other = self.add("two\n")
         with self.assertRaisesRegex(sources.PinError, "checked out"):
@@ -116,7 +116,7 @@ class Verification(unittest.TestCase):
 
 
 class Prepare(unittest.TestCase):
-    def test_x_nfr6_what_may_not_be_handed_on_is_left_out(self):
+    def test_o_nfr1_what_may_not_be_handed_on_is_left_out(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             (root / "s/x").mkdir(parents=True)
