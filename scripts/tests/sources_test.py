@@ -45,6 +45,12 @@ class Repository(unittest.TestCase):
                  if chr(0x2014) in (ROOT / f).read_text(encoding="utf-8", errors="replace")]
         self.assertEqual(found, [])
 
+    def test_both_readmes_open_with_the_independence_statement(self):
+        for name, words in (("README.md", "not affiliated with"),
+                            ("docs/locales/README_ko.md", "독립")):
+            opening = (ROOT / name).read_text(encoding="utf-8").split("\n## ")[0]
+            self.assertIn(words, opening)
+
 
 class Verification(unittest.TestCase):
     """Verification must fail when it should, so it is tried on a small throwaway repository."""
