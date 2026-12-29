@@ -1,0 +1,298 @@
+# The pinned versions of every published source GalapagOS is made from, and the one place that names
+# them. Read by scripts/sources.py, and meant to be read by the other repositories.
+#
+# The commit is what counts. The tag is its name for people, and `sources.py verify` checks that
+# both are the same thing upstream.
+
+format = 1
+
+[target]
+macos = "26.5"
+xnu = "xnu-12377.121.6"
+
+# The repository in which Apple lists, as submodules, the commit of each source it published with a
+# release of macOS. A source with manifest = true is on that list, and `sources.py evidence` checks it.
+[manifest]
+url = "https://github.com/apple-oss-distributions/distribution-macOS"
+tag = "macos-265"
+commit = "83390100289cedfe669c31a96c94326d31afa1ed"
+
+# What programs stand on.
+
+[[source]]
+name = "xnu"
+group = "core"
+url = "https://github.com/apple-oss-distributions/xnu"
+tag = "xnu-12377.121.6"
+commit = "ac9718fb1af618d5ce8678d0dc6e8a58f252216f"
+manifest = true
+licence = "APSL-2.0 (os-reference), BSD, MIT"
+role = "the kernel; its headers and the stubs of the system calls (libsyscall) too"
+
+[[source]]
+name = "dyld"
+group = "core"
+url = "https://github.com/apple-oss-distributions/dyld"
+tag = "dyld-1378"
+commit = "fd8d0c4d52320ebf64db34f3cb280310d905c5ae"
+manifest = true
+licence = "APSL-2.0"
+role = "the dynamic linker and libdyld"
+
+[[source]]
+name = "Libc"
+group = "core"
+url = "https://github.com/apple-oss-distributions/Libc"
+tag = "Libc-1752.120.2"
+commit = "4e34d0559e3a1b081afeb8604d9e204a1f31321d"
+manifest = true
+licence = "BSD, APSL-2.0, MIT"
+role = "the C library"
+
+[[source]]
+name = "libpthread"
+group = "core"
+url = "https://github.com/apple-oss-distributions/libpthread"
+tag = "libpthread-539.100.4"
+commit = "1f4f5265b319111142f1bf3a27d4484ef5a98314"
+manifest = true
+licence = "APSL-2.0, BSD"
+role = "threads"
+
+[[source]]
+name = "libmalloc"
+group = "core"
+url = "https://github.com/apple-oss-distributions/libmalloc"
+tag = "libmalloc-812.100.31"
+commit = "c49dafa25f1efe8607701ae6014a663ad2ee437f"
+manifest = true
+licence = "APSL-2.0, MIT (xzone_malloc)"
+role = "memory allocation"
+
+[[source]]
+name = "Libsystem"
+group = "core"
+url = "https://github.com/apple-oss-distributions/Libsystem"
+tag = "Libsystem-1356"
+commit = "c23b51183e46e613375dc7639fb4bf11fbf59ba8"
+manifest = true
+licence = "APSL-2.0"
+role = "libSystem.B.dylib, which gathers the others"
+
+[[source]]
+name = "objc4"
+group = "core"
+url = "https://github.com/apple-oss-distributions/objc4"
+tag = "objc4-951.7"
+commit = "ebfe77e64331034c867285a95d3ac205203291d5"
+manifest = true
+licence = "APSL-2.0; 26 files without text"
+role = "the Objective-C runtime"
+
+[[source]]
+name = "libclosure"
+group = "core"
+url = "https://github.com/apple-oss-distributions/libclosure"
+tag = "libclosure-96"
+commit = "3668b0837f47be3cc1c404fb5e360f4ff178ca13"
+manifest = true
+licence = "none named: the headers hold an unfilled placeholder"
+role = "the runtime of blocks"
+
+[[source]]
+name = "libdispatch"
+group = "core"
+url = "https://github.com/apple-oss-distributions/libdispatch"
+tag = "libdispatch-1542.100.32"
+commit = "701f4d1a24ae9c6863901bbbb22624b7d1b87321"
+manifest = true
+licence = "Apache-2.0"
+role = "Grand Central Dispatch"
+
+[[source]]
+name = "CommonCrypto"
+group = "core"
+url = "https://github.com/apple-oss-distributions/CommonCrypto"
+tag = "CommonCrypto-600035"
+commit = "a0ac082c490b65585ade764511acfdbf1d97bc5e"
+manifest = true
+licence = "APSL-2.0; some files without text"
+role = "the interface of the cryptography; what is under it (corecrypto) may not be handed on and is not here"
+
+# The other members of libSystem, and what their headers are made from.
+
+[[source]]
+name = "libplatform"
+group = "support"
+url = "https://github.com/apple-oss-distributions/libplatform"
+tag = "libplatform-375.120.2"
+commit = "b7ed7cf5cf7dd12b98672435db2225a860f199d8"
+manifest = true
+licence = "APSL-2.0, Apache-2.0, BSD"
+role = "atomics, locks, setjmp and the basic string functions"
+
+[[source]]
+name = "Libinfo"
+group = "support"
+url = "https://github.com/apple-oss-distributions/Libinfo"
+tag = "Libinfo-600"
+commit = "39b70c515baee5b609e7e91693edbd934b6845a1"
+manifest = true
+licence = "APSL-2.0, BSD"
+role = "users, groups and names"
+
+[[source]]
+name = "Libnotify"
+group = "support"
+url = "https://github.com/apple-oss-distributions/Libnotify"
+tag = "Libnotify-348.120.4"
+commit = "227c145bcf26ec93e18304ba81306a3014d9bd56"
+manifest = true
+licence = "APSL-2.0"
+role = "notify(3)"
+
+[[source]]
+name = "copyfile"
+group = "support"
+url = "https://github.com/apple-oss-distributions/copyfile"
+tag = "copyfile-240"
+commit = "9f91eb6ced021952278816cdc76ad68da8631ccb"
+manifest = true
+licence = "APSL-2.0"
+role = "copyfile(3)"
+
+[[source]]
+name = "removefile"
+group = "support"
+url = "https://github.com/apple-oss-distributions/removefile"
+tag = "removefile-85.100.6"
+commit = "ff74f69107ce34faea8a8cfd831debd7de5f759d"
+manifest = true
+licence = "MIT; Apple files without text"
+role = "removefile(3)"
+
+[[source]]
+name = "libutil"
+group = "support"
+url = "https://github.com/apple-oss-distributions/libutil"
+tag = "libutil-73"
+commit = "0f4264d617b0a94d8905521fa444e2aa215f0a4d"
+manifest = true
+licence = "BSD, APSL-2.0"
+role = "libutil"
+
+[[source]]
+name = "architecture"
+group = "support"
+url = "https://github.com/apple-oss-distributions/architecture"
+tag = "architecture-282"
+commit = "fe869009b9c98d9d9d6cc917dfed6fab24b0b686"
+manifest = true
+licence = "APSL-2.0"
+role = "<architecture/*.h>"
+
+[[source]]
+name = "AvailabilityVersions"
+group = "support"
+url = "https://github.com/apple-oss-distributions/AvailabilityVersions"
+tag = "AvailabilityVersions-157.2"
+commit = "149b1777f3e8c2133042d8e188f72e3adf6a7110"
+manifest = true
+licence = "APSL-2.0"
+role = "what <Availability.h> is made from"
+
+# What Apple does not list for this release, and what is not Apple's.
+
+[[source]]
+name = "Librpcsvc"
+group = "build"
+url = "https://github.com/apple-oss-distributions/Librpcsvc"
+tag = "Librpcsvc-31"
+commit = "395207bb8ae130fa6a859bac39c3c45912aac3d8"
+manifest = true
+licence = "Sun RPC (yp.x)"
+role = "yp.x and yppasswd.x alone, which Libinfo's headers are made from"
+
+[[source]]
+name = "libresolv"
+group = "build"
+url = "https://github.com/apple-oss-distributions/libresolv"
+tag = "libresolv-96"
+commit = "e48cd914edc1cb14f8289b8e2dfdaac360481cd2"
+manifest = true
+licence = "ISC, BSD, APSL-2.0"
+role = "headers for looking up names"
+
+[[source]]
+name = "cctools"
+group = "build"
+url = "https://github.com/apple-oss-distributions/cctools"
+tag = "cctools-1035.1.102"
+commit = "e0d56624eca2a76c2ace4c21850df9e666de4ca5"
+manifest = false
+licence = "APSL-2.0, BSD"
+role = "libmacho and <mach-o/*.h>"
+
+[[source]]
+name = "Libm"
+group = "build"
+url = "https://github.com/apple-oss-distributions/Libm"
+tag = "Libm-2026"
+commit = "17a5f9daa3f5679f7536b26f133b40cc078753c3"
+manifest = false
+folders = "Source"
+licence = "APSL-2.0 headers only; many Intel files without text"
+role = "math.h, fenv.h, nan.h and complex.h alone; none of its code"
+
+[[source]]
+name = "CarbonHeaders"
+group = "build"
+url = "https://github.com/apple-oss-distributions/CarbonHeaders"
+tag = "CarbonHeaders-18.1"
+commit = "214a9ae7ab3c0c78ddb50328ca226e6313c4c782"
+manifest = false
+licence = "APSL-2.0"
+role = "a few old headers"
+
+[[source]]
+name = "mig"
+group = "build"
+url = "https://github.com/markmentovai/bootstrap_cmds"
+tag = "cross_platform/bootstrap_cmds-138"
+commit = "f337e600741638896fb6056ce87c6479f74b89a3"
+manifest = false
+licence = "APSL-2.0, MIT-style (CMU)"
+role = "the Mach interface generator, changed to run on Linux"
+
+[[source]]
+name = "llvm"
+group = "build"
+url = "https://github.com/llvm/llvm-project"
+tag = "llvmorg-20.1.8"
+commit = "87f0227cb60147a26a1eeb4fb06e3b505e9c7261"
+manifest = false
+folders = "libcxx/include libcxx/src libcxx/vendor libcxxabi/include libcxxabi/src libunwind compiler-rt/lib/builtins libc/shared libc/src libc/hdr libc/include/llvm-libc-macros libc/include/llvm-libc-types"
+licence = "Apache-2.0 WITH LLVM-exception"
+role = "libc++, libc++abi, libunwind and libcompiler_rt"
+
+[[source]]
+name = "openlibm"
+group = "build"
+url = "https://github.com/JuliaMath/openlibm"
+tag = "v0.8.7"
+commit = "9fbeafcd4f1b6ef6aa3946c1c8faead50f38a94d"
+manifest = false
+licence = "BSD, ISC, MIT"
+role = "the mathematical functions of libsystem_m"
+
+# Fetched only when it is named, because it is large.
+
+[[source]]
+name = "swift"
+group = "swift"
+url = "https://github.com/swiftlang/swift"
+tag = "swift-6.3.2-RELEASE"
+commit = "cd8d8ad0019e4e291906b311e0d25d7039cddc9c"
+manifest = false
+licence = "Apache-2.0 WITH Swift-exception"
+role = "the Swift runtime and standard library; that it is 6.3 is known, the .2 is a guess"
