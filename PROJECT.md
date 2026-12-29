@@ -43,6 +43,7 @@ DSX의 작업 계획 G2~G10을 그대로 따른다. 단계 번호는 DSX의 `PRO
 | 작업 | 요구사항 | 상태 |
 |---|---|---|
 | Libsystem 레포를 만들고 DSX의 `subsystems/dsg/userland`를 옮긴다 | O-FR-6 | 시작하지 않았다. 옮기기 전에 풀 것은 RESEARCH R5에 있다 |
+| `systems/`의 층을 채운다. 첫 폴더는 Libsystem 레포를 불러 짓는 `systems/base/Libsystem/`이다. 자리는 ARCHITECTURE §6에 있다 | O-FR-4, O-FR-6 | Libsystem 레포를 기다린다 |
 | 바탕을 끝까지 지어 보고 결과를 RESEARCH에 적는다 | O-FR-6 | clang, lld, llvm 20과 tcsh, flex, unifdef, gawk이 필요하다 |
 | AppKit, OpenSwiftUI, indium을 fork하고 `sync` 브랜치를 둔다 | O-FR-5 | 소유자가 시켰다(2026-12-30) |
 
@@ -55,7 +56,6 @@ DSX의 작업 계획 G2~G10을 그대로 따른다. 단계 번호는 DSX의 `PRO
 | Q3 | 배포할 블록 런타임. libclosure의 소스에는 사용을 허락하는 글이 없다(RESEARCH R4). 표시가 분명한 swift-corelibs-libdispatch의 것을 쓰자는 제안이 있다. ABI 차이를 먼저 보아야 한다 |
 | Q4 | CFNetwork를 무엇에서 시작할지. darling-cfnetwork는 쓸 수 없다(RESEARCH R3). Apple이 공개한 CFNetwork-129.20과 새로 쓴 것을 합치자는 제안이 있다 |
 | Q5 | ARM 코드 번역을 어느 레포가 맡는가. 격리 칸에 맞춰야 하므로 DSX의 일일 수 있다 |
-| Q6 | `versions.toml`을 루트에 두어도 되는가. DSX의 승인된 루트 목록에 없는 이름이다 |
 
 ## DSX의 문서와 다른 것
 

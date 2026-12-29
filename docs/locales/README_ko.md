@@ -66,7 +66,8 @@ bash scripts/test.sh                                     # 네트워크 없이 �
 
 | 자리 | 하는 일 |
 |---|---|
-| `versions.toml` | 모든 소스의 고정된 판. 판을 적는 곳은 여기 하나입니다 |
+| `systems/` | 운영체제. 층마다 폴더 하나입니다. 지금은 고정한 판만 있습니다 |
+| `systems/versions.toml` | 모든 소스의 고정된 판. 판을 적는 곳은 여기 하나입니다 |
 | `scripts/sources.py` | 소스를 받고, 확인하고, 패치합니다 |
 | `scripts/test.sh` | `scripts/tests/` 의 시험을 돌립니다 |
 
@@ -80,7 +81,7 @@ bash scripts/test.sh                                     # 네트워크 없이 �
 
 여기서 쓴 것은 [Apache-2.0](https://github.com/OpenGalapagOS/GalapagOS/blob/main/LICENSE)입니다.
 Apple의 소스는 이 레포에 없습니다. 받아서 쓰고, 저마다의 라이선스를 그대로 지킵니다. 소스마다의
-라이선스는 `versions.toml` 에 적혀 있습니다.
+라이선스는 `systems/versions.toml` 에 적혀 있습니다.
 
 ## 상표
 

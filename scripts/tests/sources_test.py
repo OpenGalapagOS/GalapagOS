@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The pins (versions.toml) and what scripts/sources.py does with them. Needs no network."""
+"""The pins (systems/versions.toml) and what scripts/sources.py does with them. Needs no network."""
 
 import pathlib
 import subprocess

@@ -38,7 +38,7 @@ flowchart TB
 
 ## 2. 판이 흐르는 길
 
-판을 적는 곳은 이 레포의 `versions.toml` 하나다(INTENT D6).
+판을 적는 곳은 이 레포의 `systems/versions.toml` 하나다(INTENT D6).
 
 - `scripts/sources.py`가 고정한 commit을 받고, commit과 파일과 태그를 확인한다. 받은 소스는 레포에 넣지 않는다.
 - `prepare`가 넘겨줄 수 없는 파일을 빼고 `patches/<이름>/`의 패치를 대어 `build/src/`에 놓는다.
@@ -156,12 +156,40 @@ fork는 소유자의 지시(2026-12-30)로 표의 때보다 먼저 만든다.
 
 ## 6. 이 레포의 폴더
 
-| 자리 | 하는 일 |
-|---|---|
-| `versions.toml` | 모든 소스의 고정된 판 |
-| `scripts/` | 판을 받고 확인하는 도구. 시험은 `scripts/tests/`에 있고 `scripts/test.sh`가 모두 돌린다 |
-| `patches/<이름>/` | 여기서 직접 대는 패치. 첫 패치와 함께 만든다. 바탕의 패치는 Libsystem 레포가 갖는다 |
-| `docs/` | 기획 문서. `main`에는 없다. `docs/locales/`는 README의 번역이고 `main`에도 있다 |
-| `.github/` | 브랜치를 옮기는 스크립트와 작업, README의 그림 |
+GalapagOS는 운영체제이므로 DSX의 루트를 따르지 않고 운영체제의 모양으로 나눈다(소유자, 2026-12-30). 루트에는 `apps/`, `patches/`, `systems/`를 둔다. DSX의 `dsx/`가 층마다 폴더 하나이듯, `systems/`도 층마다 폴더 하나다.
 
-이미지 만들기와 함께 도는 시험은 아직 자리가 없다. 그것을 만드는 변경이 정한다.
+```
+apps/<이름>/                 함께 나가는 앱
+patches/<이름>/              받아 쓰는 공개 소스에 대는 패치
+systems/versions.toml        모든 판
+systems/base/                바탕(3.1)
+systems/services/            시스템 서비스(3.5)
+systems/graphics/            그림과 화면(3.3)
+systems/media/               소리와 영상(3.4)
+systems/frameworks/          앱 프레임워크(3.2)
+systems/desktop/             데스크톱 환경(3.6)
+systems/image/               이미지 만들기와 함께 도는 시험
+```
+
+폴더는 첫 파일을 가져오는 변경이 만든다. 지금 있는 것은 `systems/versions.toml`이다.
+
+| 층의 폴더 | 들어오는 레포 |
+|---|---|
+| `systems/base/` | Libsystem. 커널은 DSX가 짓고, 여기에는 그 판만 고정한다 |
+| `systems/services/` | launchd, CoreServices |
+| `systems/graphics/` | indium, WindowServer |
+| `systems/media/` | AVFoundation |
+| `systems/frameworks/` | Foundation, AppKit, UIKit, OpenSwiftUI, CoreImage |
+| `systems/desktop/` | Desktop |
+
+레포 하나는 자기 이름이 있는 층 한 곳에만 온다. AppKit 레포는 CoreGraphics, CoreText, QuartzCore도 담지만 `systems/frameworks/AppKit/` 하나다.
+
+부품 하나의 것이 가는 자리:
+
+- **판:** `systems/versions.toml`. 공개 소스도, 우리 레포의 commit도 여기에 고정한다.
+- **짓는 순서와 이미지에 놓는 자리:** `systems/<층>/<레포>/`. 코드는 그 레포에 있고, 여기에는 그것을 불러 짓는 것과 다른 부품이 있어야 하는 시험만 둔다.
+- **패치:** 우리 레포는 그 레포에서 고친다. fork하지 않고 여기서 바로 받아 쓰는 소스의 패치만 `patches/<이름>/`에 둔다. 바탕의 패치는 바탕을 짓는 Libsystem 레포가 갖는다.
+
+앱은 `apps/<이름>/`에 둔다. 바탕화면, 앱 막대, 홈 화면처럼 시스템의 화면인 것은 앱이 아니라 `systems/desktop/`이다.
+
+나머지는 `scripts/`(판을 받고 확인하는 도구. 시험은 `scripts/tests/`에 있고 `scripts/test.sh`가 모두 돌린다), `docs/`(기획 문서. `docs/locales/`의 README 번역만 `main`에도 있다), `.github/`(브랜치를 옮기는 스크립트와 작업, README의 그림)다.
