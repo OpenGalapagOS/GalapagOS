@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Fetches, verifies and patches the sources pinned in versions.toml:
+"""Fetches, verifies and patches the sources pinned in systems/versions.toml:
 
     sources.py list                      the pins
     sources.py fetch    [NAME|GROUP ...] the pinned commits, into .scratch/sources/
@@ -40,7 +40,7 @@ class PinError(Exception):
     pass
 
 
-def load(path=ROOT / "versions.toml"):
+def load(path=ROOT / "systems" / "versions.toml"):
     data = tomllib.loads(path.read_text(encoding="utf-8"))
     if data.get("format") != 1:
         raise PinError("versions.toml: unknown format")

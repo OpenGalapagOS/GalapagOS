@@ -14,7 +14,10 @@ has only what is different here.
 GalapagOS is the user space that DSG runs on XNU: the frameworks, the system services, the
 WindowServer and the desktop environments that apps built for macOS and iOS call.
 
-- `versions.toml`: the pinned version of every source.
+- `systems/`: the operating system, one folder per layer. `systems/versions.toml` has the pinned
+  version of every source.
+- `apps/`: the programs that come with it.
+- `patches/`: changes to sources that are fetched and not forked.
 - `scripts/`: what fetches and checks them. `scripts/test.sh` runs the tests in `scripts/tests/`.
 - `docs/INTENT.md`: why the project exists, its conditions (C1 onward) and decisions (D1 onward).
 - `docs/SPEC.md`: requirements with acceptance criteria, `O-FR-*` and `O-NFR-*`. `G-*` and `X-*` are
@@ -36,8 +39,24 @@ commits. Upstream's changes come in there and go from there into `develop` throu
 
 ## Where a rule names a folder of DSA or DSX
 
-- `dsa/`, `dsx/`, `subsystems/` and `apps/` have no counterpart here. The code of a layer is in the
-  repository of that layer.
-- Versions are pinned in `versions.toml` and nowhere else.
-- A patch to a fetched source goes in `patches/<name>/`, where `<name>` is the source's name in
-  `versions.toml`. The folder is made with the first patch.
+GalapagOS is an operating system, so its root has the parts of one and not DSX's folders (owner,
+2026-12-30). The approved root entries are:
+
+- folders: `.github/`, `apps/`, `docs/`, `patches/`, `scripts/`, `systems/`. No `dsa/`, `dsx/` or
+  `subsystems/`.
+- files: `.gitignore`, `AGENTS.md`, `CHANGELOG.md`, `LICENSE`, `PROJECT.md`, `README.md`.
+
+Where things go:
+
+- `systems/<layer>/` is a layer: `base`, `services`, `graphics`, `media`, `frameworks`, `desktop`.
+  ARCHITECTURE section 6 says what each one has.
+- `systems/<layer>/<name>/` is a part of the layer: how it is built and put into the image, and the
+  tests of it that need other parts. The code of a part that has a repository of its own is there.
+- `systems/image/` puts the parts together into the image that DSG starts, and tests it as a whole.
+- `systems/versions.toml` pins every version: the published sources, and the commit of each of our own
+  repositories. Versions are pinned nowhere else.
+- `apps/<name>/` is a program that people open. The desktop itself is `systems/desktop/`.
+- `patches/<name>/` has the patches to one fetched source, where `<name>` is its name in
+  `systems/versions.toml`. A part of ours is not patched here but changed in its repository, and the
+  patches of the base are in the Libsystem repository, which builds it.
+- A folder is made with the change that brings its first file.

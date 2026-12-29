@@ -67,7 +67,8 @@ used.
 
 | Path | What it is |
 |---|---|
-| `versions.toml` | the pinned version of every source, and the one place that names it |
+| `systems/` | the operating system, one folder per layer. Today it has the pins alone |
+| `systems/versions.toml` | the pinned version of every source, and the one place that names it |
 | `scripts/sources.py` | fetches, verifies and patches the sources |
 | `scripts/test.sh` | runs the tests in `scripts/tests/` |
 
@@ -81,7 +82,7 @@ for every behaviour change. Please do not use em dashes in text: a test rejects 
 
 [Apache-2.0](https://github.com/OpenGalapagOS/GalapagOS/blob/main/LICENSE) for what is written here.
 Apple's sources are not in this repository: they are fetched, and each keeps its own licence.
-`versions.toml` names it for each.
+`systems/versions.toml` names it for each.
 
 ## Trademarks
 
