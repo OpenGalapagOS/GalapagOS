@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -122,13 +123,25 @@ class Prepare(unittest.TestCase):
             (root / "s/x").mkdir(parents=True)
             (root / "s/x/good.h").write_text("int a;\n")
             (root / "s/x/bad.h").write_text("/* Internal Use " + "License */\n")
-            old = sources.SOURCES, sources.PREPARED
-            sources.SOURCES, sources.PREPARED = root / "s", root / "b"
-            try:
-                sources.prepare_one("x")
-            finally:
-                sources.SOURCES, sources.PREPARED = old
+            with mock.patch.object(sources, "SOURCES", root / "s"):
+                sources.prepare_one("x", root / "b")
             self.assertEqual([p.name for p in (root / "b/x").iterdir()], ["good.h"])
+
+    def test_o_fr6_another_repository_s_patches_are_applied(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "s/x").mkdir(parents=True)
+            (root / "s/x/a.h").write_text("int a;\n")
+            (root / "p/x").mkdir(parents=True)
+            patch = root / "p/x/0001-a.patch"
+            patch.write_text("--- a/a.h\n+++ b/a.h\n@@ -1 +1 @@\n-int a;\n+int b;\n")
+            with mock.patch.object(sources, "SOURCES", root / "s"):
+                sources.prepare_one("x", root / "b", root / "p")
+                self.assertEqual((root / "b/x/a.h").read_text(), "int b;\n")
+                self.assertEqual((root / "s/x/a.h").read_text(), "int a;\n")
+                patch.write_text(patch.read_text().replace("-int a", "-int c"))
+                with self.assertRaisesRegex(sources.PinError, "does not apply"):
+                    sources.prepare_one("x", root / "b", root / "p")
 
 
 if __name__ == "__main__":

@@ -42,7 +42,7 @@ flowchart TB
 
 - `scripts/sources.py`가 고정한 commit을 받고, commit과 파일과 태그를 확인한다. 받은 소스는 레포에 넣지 않는다.
 - `prepare`가 넘겨줄 수 없는 파일을 빼고 `patches/<이름>/`의 패치를 대어 `build/src/`에 놓는다.
-- 다른 레포(Libsystem 등)와 DSX는 여기서 고정한 판을 받아 쓴다. 지금 DSX에는 자기 판이 따로 있고, `sources.py dsx`가 둘이 같은지 본다.
+- 다른 레포(Libsystem 등)와 DSX는 여기서 고정한 판을 받아 쓴다. 우리 레포는 이 레포의 commit 하나를 고정해 받고, `prepare`에 자기 `patches/`와 놓을 자리를 알려 준다(`--patches`, `--into`). 지금 DSX에는 자기 판이 따로 있고, `sources.py dsx`가 둘이 같은지 본다.
 - fork한 레포는 원본을 `sync` 브랜치로 받고, 거기에서 `develop`에 넣는다(INTENT D7). 이 레포는 그 레포의 commit을 고정한다.
 
 ## 3. 층
