@@ -7,7 +7,9 @@
     sources.py verify   [NAME|GROUP ...] checks what was fetched against the pins
     sources.py evidence                  checks the pins against Apple's own list for the release
     sources.py prepare  [NAME|GROUP ...] copies into build/src/ without the files that may not be
-                                         handed on, and applies patches/<NAME>/*.patch
+                                         handed on, and applies patches/<NAME>/*.patch.
+                                         A repository of ours that builds from the pins names its
+                                         own folders with --into and --patches
     sources.py dsx PATH                  checks the pins against those in a checkout of DSX
 
 Without names every source but the group "swift" is meant, because Swift is larger than the rest
@@ -119,8 +121,8 @@ def verify_one(url, tag, commit, dest):
         raise PinError(f"tag {tag} is {remote} upstream, pinned {commit}")
 
 
-def prepare_one(name):
-    src, dest = SOURCES / name, PREPARED / name
+def prepare_one(name, into=PREPARED, patched=PATCHES):
+    src, dest = SOURCES / name, into / name
     if not src.is_dir():
         raise PinError("not fetched")
     if dest.exists():
@@ -130,7 +132,7 @@ def prepare_one(name):
                 if p.is_file() and not p.is_symlink() and FORBIDDEN in p.read_bytes()]
     for p in left_out:
         p.unlink()
-    patches = sorted((PATCHES / name).glob("*.patch"))
+    patches = sorted((patched / name).glob("*.patch"))
     for p in patches:
         r = subprocess.run(["patch", "-p1", "--batch", "--forward", "--fuzz=0", "--no-backup-if-mismatch",
                             "-i", str(p)], cwd=dest, capture_output=True, text=True)
@@ -201,6 +203,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["list", "fetch", "verify", "evidence", "prepare", "dsx"])
     ap.add_argument("names", nargs="*", metavar="NAME|GROUP|PATH")
+    ap.add_argument("--into", type=pathlib.Path, default=PREPARED, metavar="FOLDER")
+    ap.add_argument("--patches", type=pathlib.Path, default=PATCHES, metavar="FOLDER")
     args = ap.parse_args()
     data = load()
     if args.command == "evidence":
@@ -218,7 +222,7 @@ def main():
         return run(chosen, lambda s: fetch_one(s["url"], s["commit"], SOURCES / s["name"], s["folders"]))
     if args.command == "verify":
         return run(chosen, lambda s: verify_one(s["url"], s["tag"], s["commit"], SOURCES / s["name"]))
-    return run(chosen, lambda s: prepare_one(s["name"]))
+    return run(chosen, lambda s: prepare_one(s["name"], args.into.resolve(), args.patches.resolve()))
 
 
 if __name__ == "__main__":
