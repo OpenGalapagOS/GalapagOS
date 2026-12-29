@@ -8,6 +8,7 @@
     sources.py evidence                  checks the pins against Apple's own list for the release
     sources.py prepare  [NAME|GROUP ...] copies into build/src/ without the files that may not be
                                          handed on, and applies patches/<NAME>/*.patch
+    sources.py dsx PATH                  checks the pins against those in a checkout of DSX
 
 Without names every source but the group "swift" is meant, because Swift is larger than the rest
 together. "all" means everything.
@@ -170,14 +171,44 @@ def evidence(data):
     return run([(s["name"], s) for s in data["source"] if s["manifest"]], check)
 
 
+def dsx(data, checkout):
+    """Until DSX takes its versions from here it has pins of its own, and the two must not differ."""
+    theirs = {}
+    for name in ("dsx/kernel/xnu/revision", "subsystems/dsg/userland/revision"):
+        path = checkout / name
+        if not path.is_file():
+            raise PinError(f"{path} is not there")
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if m := re.fullmatch(r"(\w+)_(url|revision)=(\S+)", line):
+                theirs.setdefault(m[1], {})[m[2]] = m[3]
+    # DSX names some sources differently.
+    known = {{"availability": "AvailabilityVersions"}.get(n, n): v for n, v in theirs.items()}
+    failed = False
+    for s in data["source"]:
+        if (t := known.pop(s["name"], None)) is None:
+            print(f"      {s['name']}  only here")
+        elif (t["url"], t["revision"]) == (s["url"], s["commit"]):
+            print(f"ok    {s['name']}")
+        else:
+            failed = True
+            print(f"FAIL  {s['name']}  {s['commit']} here, {t['revision']} in DSX")
+    for name in sorted(known):
+        print(f"      {name}  only in DSX")
+    return 1 if failed else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["list", "fetch", "verify", "evidence", "prepare"])
-    ap.add_argument("names", nargs="*", metavar="NAME|GROUP")
+    ap.add_argument("command", choices=["list", "fetch", "verify", "evidence", "prepare", "dsx"])
+    ap.add_argument("names", nargs="*", metavar="NAME|GROUP|PATH")
     args = ap.parse_args()
     data = load()
     if args.command == "evidence":
         return evidence(data)
+    if args.command == "dsx":
+        if len(args.names) != 1:
+            raise PinError("dsx takes the path of one checkout")
+        return dsx(data, pathlib.Path(args.names[0]))
     chosen = [(s["name"], s) for s in select(data, args.names)]
     if args.command == "list":
         for name, s in chosen:
