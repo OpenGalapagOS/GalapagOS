@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" role="img" aria-labelledby="t d">
+<title id="t">GalapagOS architecture</title>
+<desc id="d">An unchanged app calls the app frameworks. These draw through the graphics libraries, and the WindowServer hands each window's picture to DSX, which shows it as a host window. System services and the lowest layer stand on XNU, the kernel, which DSG runs as a host process.</desc>
+<style>
+:root{--paper:#f5f2ea;--ink:#1c1b19;--faint:#6b665b;--hot:#c23e16;--fill:#ebe6da}
+@media (prefers-color-scheme: dark){:root{--paper:#0d1117;--ink:#e8e4da;--faint:#9a9587;--hot:#ff7a45;--fill:#161b22}}
+text{font-family:ui-monospace,'JetBrains Mono','Cascadia Mono',Consolas,monospace;fill:var(--ink);font-size:14px}
+.lbl{font-size:11px;letter-spacing:.14em;fill:var(--faint)}
+.sm{font-size:12px;fill:var(--faint)}
+.b{font-weight:700}
+.bg{fill:var(--paper)}
+.box{fill:var(--fill);stroke:var(--ink);stroke-width:1.5}
+.ours{fill:none;stroke:var(--hot);stroke-width:2}
+.hot{fill:var(--hot)}
+.ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 1L9 5L0 9z" style="fill:var(--ink)"/></marker></defs>
+<rect class="bg" width="960" height="500" rx="10"/>
+<text class="lbl" x="40" y="32">GUEST</text>
+<rect class="box" x="40" y="44" width="560" height="46" rx="5"/>
+<text class="b" x="58" y="72">App</text><text class="sm" x="110" y="72">unchanged, built for macOS or iOS</text>
+<rect class="ours" x="28" y="112" width="584" height="286" rx="8"/>
+<text class="lbl hot" x="44" y="134">GalapagOS</text>
+<rect class="box" x="44" y="146" width="552" height="50" rx="5"/>
+<text class="b" x="60" y="168">App frameworks</text><text class="sm" x="60" y="186">AppKit, UIKit, OpenSwiftUI, Foundation</text>
+<rect class="box" x="44" y="222" width="268" height="50" rx="5"/>
+<text class="b" x="60" y="244">System services</text><text class="sm" x="60" y="262">launchd, CoreServices</text>
+<rect class="box" x="328" y="222" width="268" height="50" rx="5"/>
+<text class="b" x="344" y="244">Graphics</text><text class="sm" x="344" y="262">CoreGraphics, CoreText, indium</text>
+<rect class="box" x="328" y="298" width="268" height="36" rx="5"/>
+<text class="b" x="344" y="321">WindowServer</text>
+<rect class="box" x="44" y="350" width="552" height="36" rx="5"/>
+<text class="b" x="60" y="373">Lowest layer</text><text class="sm" x="182" y="373">dyld, libSystem, libobjc, libdispatch</text>
+<rect class="box" x="40" y="424" width="560" height="46" rx="5"/>
+<text class="b" x="58" y="452">XNU</text><text class="sm" x="110" y="452">the kernel Apple publishes, run by DSG as a host process</text>
+<text class="lbl" x="700" y="32">HOST: WINDOWS, LINUX</text>
+<rect class="box" x="700" y="222" width="220" height="248" rx="5"/>
+<text class="b" x="718" y="250">DSX</text>
+<text class="sm" x="718" y="280">one host window for</text><text class="sm" x="718" y="298">each guest window</text>
+<text class="sm" x="718" y="328">input method</text><text class="sm" x="718" y="352">sound</text><text class="sm" x="718" y="376">network</text><text class="sm" x="718" y="400">GPU</text>
+<path class="ln" d="M320 90V144" marker-end="url(#a)"/>
+<path class="ln" d="M178 196V220" marker-end="url(#a)"/>
+<path class="ln" d="M462 196V220" marker-end="url(#a)"/>
+<path class="ln" d="M462 272V296" marker-end="url(#a)"/>
+<path class="ln" d="M178 272V348" marker-end="url(#a)"/>
+<path class="ln" d="M320 386V422" marker-end="url(#a)"/>
+<path class="ln" d="M596 316H698" marker-end="url(#a)"/>
+<text class="sm" x="620" y="308">pictures</text>
+<path class="ln" d="M600 447H698" marker-end="url(#a)"/>
+<text class="sm" x="620" y="439">devices</text>
+</svg>

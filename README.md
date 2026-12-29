@@ -1,23 +1,53 @@
+<div align="center">
+
+<img src=".github/assets/galapagos-logo.svg" width="112" height="112" alt="GalapagOS logo">
+
 # GalapagOS
+
+**What apps built for macOS and iOS stand on, put together again on XNU.**
+
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/OpenGalapagOS/GalapagOS/blob/main/LICENSE)
+
+**English** · [한국어](docs/locales/README_ko.md)
+
+</div>
 
 > GalapagOS is an independent implementation. It is not affiliated with, endorsed by or
 > sponsored by Apple Inc. See [Trademarks](#trademarks).
 
-**English** · [한국어](docs/locales/README_ko.md)
+## What it is
 
-GalapagOS puts together the user space that apps built for macOS call, on top of XNU, the kernel
-that Apple publishes. What is published as source is taken from there, and the rest is written anew.
+GalapagOS is the user space that apps built for macOS and iOS call: the frameworks, the system
+services, the server of windows and the desktop. It runs on XNU, the kernel that Apple publishes.
+What is published as source is taken from there, and the rest is written anew.
 [DSX](https://github.com/thisisthepy/desktop-subsystem-for-everything) is to run it on Windows and
-Linux.
+Linux, as the part of DSG above the kernel. On a Mac, DSG uses the Mac's own frameworks instead.
 
-This repository is where the parts come together: it pins the version of every source, and fetches
-and checks them.
+This repository is where the parts come together. It pins the version of every source, and fetches
+and checks them. Each framework is to have a repository of its own.
 
 ## Status
 
 No app runs yet. The pins and the scripts below are implemented. Everything that is built from them
 is planned. The lowest layer (`dyld`, `libSystem`, `libobjc`) is built in DSX today, in
 `subsystems/dsg/userland`.
+
+## Architecture
+
+<p align="center">
+  <img src=".github/assets/galapagos-architecture.svg" alt="GalapagOS architecture: unchanged apps call the frameworks, which draw through the WindowServer into host windows of DSX, on top of XNU" width="860">
+</p>
+
+- **Apps are not changed.** What is written anew has to match Apple's in its binary form, not only in
+  its interface, because an app is bound to the symbols and the layout of classes.
+- **Nothing in it calls the host.** Windows, sound, the network and the GPU of the host are DSX's part,
+  so the same GalapagOS runs on every host.
+- **Nothing of macOS is in it.** No file of macOS, no SDK and no font of Apple's is used.
+
+## Version support
+
+GalapagOS is made for one version of XNU at a time, which macOS, iPadOS and iOS share. Today that is
+`xnu-12377.121.6`, the kernel of macOS 26.5. The goal is macOS 27, whose kernel is not published yet.
 
 ## Use
 
@@ -41,10 +71,17 @@ used.
 | `scripts/sources.py` | fetches, verifies and patches the sources |
 | `scripts/test.sh` | runs the tests in `scripts/tests/` |
 
-## Licence
+## Contributing
 
-What is written here is under the [Apache License 2.0](LICENSE). Apple's sources are not in this
-repository: they are fetched, and each keeps its own licence. `versions.toml` names it for each.
+Work happens on the `develop` branch; releases are prepared on `preview`, and `main` shows the
+published code. Open a pull request against `develop`, with one logical change per commit and a test
+for every behaviour change. Please do not use em dashes in text: a test rejects them.
+
+## License
+
+[Apache-2.0](https://github.com/OpenGalapagOS/GalapagOS/blob/main/LICENSE) for what is written here.
+Apple's sources are not in this repository: they are fetched, and each keeps its own licence.
+`versions.toml` names it for each.
 
 ## Trademarks
 

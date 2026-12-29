@@ -45,7 +45,7 @@
 
 ## R2. darling-libxpc의 라이선스 (2026-12-29)
 
-질문: 설계가 "표시 없음"으로 둔 이 레포의 코드를 쓸 수 있는가.
+질문: 처음에 "표시 없음"으로 보였던 이 레포의 코드를 쓸 수 있는가.
 
 방법: 파일마다의 머리말을 읽고 git 기록을 보았다. 파일별 결과는 `licences-darling-libxpc.tsv`에 있다.
 
@@ -57,7 +57,7 @@
 표시가 없는 60개는 대부분 시험과 빌드 파일이고, 라이브러리에 닿는 것은 `include/xpc/`의 `availability.h`, `base.h`, `launchd.h`, `launchd_defs.h`와 `internal-include/xpc_requirement.h`다.
 이 가운데 `base.h`에는 "Copyright (c) 2009-2011 Apple Inc. All rights reserved."만 있다. Apple SDK의 헤더로 보이므로 가져오지 않는다.
 
-설계의 "NextBSD에서 옴"은 예전 이야기다. 2021년 3월부터 다시 썼고(`675120a`, `8596b6c`), 2021-04-22의 `efee6f6`에서 모든 파일에 GPL 머리말을 붙였다.
+NextBSD에서 온 코드는 이제 없다. 2021년 3월부터 다시 썼고(`675120a`, `8596b6c`), 2021-04-22의 `efee6f6`에서 모든 파일에 GPL 머리말을 붙였다.
 
 **다시 쓰기 전의 판은 git 기록에 남아 있다.** 마지막 판은 `f72de1d`(2017-04-02)다.
 
@@ -70,11 +70,11 @@
 | `xpc_private.c`, `stub.c` | 표시 없음 |
 | `xpc/*.h` | Apple 저작권만 있거나 표시 없음. 쓸 수 없음 |
 
-결정: libxpc는 설계대로 새로 쓴다. BSD로 표시된 여섯 파일은 출발점이나 참고로 쓸 수 있지만, 메시지 형식이 Apple의 것과 같은지는 확인하지 않았다.
+결정: libxpc는 새로 쓴다(INTENT D5). BSD로 표시된 여섯 파일은 출발점이나 참고로 쓸 수 있지만, 메시지 형식이 Apple의 것과 같은지는 확인하지 않았다.
 
 ## R3. darling-cfnetwork의 라이선스 (2026-12-29)
 
-질문: 설계가 "표시 없음"으로 둔 이 레포의 코드를 쓸 수 있는가.
+질문: 처음에 "표시 없음"으로 보였던 이 레포의 코드를 쓸 수 있는가.
 
 방법: 파일마다의 머리말을 읽고, 표시가 없는 파일은 apportable/Foundation(`f7fe19a8d9f9`)의 같은 이름 파일과 줄 단위로 견주었다. 파일별 결과는 `licences-darling-cfnetwork.tsv`에 있다.
 
@@ -95,20 +95,20 @@
 `THIRD-PARTY-NOTICES.md`는 "Apple의 것도 아니고 GPL 3.0도 아닌 것"을 적는다면서 Public Suffix List 하나만 적었다. Apportable의 파일이 빠졌으므로 이 문서만 믿을 수 없고, 표시 없는 24개는 GPL로 보는 것이 안전하다.
 또 Apportable에서 온 파일도 Darling이 그 뒤에 고쳤다. 고친 부분의 라이선스는 적혀 있지 않다.
 
-결정(제안): Darling의 레포에서는 가져오지 않는다. Apple의 원본 [CFNetwork-129.20](https://github.com/apple-oss-distributions/CFNetwork)(APSL)을 직접 받고, URL 불러오기는 apportable/Foundation의 `System/CFNetwork`(MPL 2.0) 원본을 검토하거나 새로 쓴다. LGPL인 `NSURL*.m`은 설계 7절에 따라 참고만 한다.
+결정: Darling의 레포에서는 가져오지 않는다(INTENT C4, C5). 무엇에서 시작할지는 정하지 않았다(PROJECT Q4). 제안: Apple의 원본 [CFNetwork-129.20](https://github.com/apple-oss-distributions/CFNetwork)(APSL)을 직접 받고, URL 불러오기는 apportable/Foundation의 `System/CFNetwork`(MPL 2.0) 원본을 검토하거나 새로 쓴다. LGPL인 `NSURL*.m`은 INTENT D10에 따라 참고만 한다.
 
 **남은 의문:** Apportable이 낸 파일의 권리를 모두 가졌는지는 확인할 수 없다. `CFNetworkErrors.h`처럼 표시 없는 헤더는 Apple SDK와 모양이 같다.
 
 ## R4. 고정한 소스의 라이선스 (2026-12-29)
 
-질문: 고정한 소스가 설계 7절의 표와 맞고, Apache-2.0과 함께 배포할 수 있는가(X-NFR-6).
+질문: 고정한 소스가 INTENT D10의 표와 맞고, Apache-2.0과 함께 배포할 수 있는가(O-NFR-1).
 
 방법: 시험과 도구를 뺀 소스 파일의 머리말을 셌다.
 
 결과: 대체로 APSL 2.0이다. `versions.toml`의 `licence`는 이 결과를 줄인 것이다. 아래는 표와 다르거나 알아 두어야 할 것이다.
 
 **xnu 안의 corecrypto:** `EXTERNAL_HEADERS/corecrypto`에 42개, `osfmk/corecrypto`에 44개, `osfmk/arm64/corecrypto`에 3개, 모두 89개가 Apple의 "Internal Use License"다. 한 조직 안에서 확인하는 데만 쓸 수 있고 넘겨줄 수 없다.
-그래서 `sources.py prepare`는 이 글이 있는 파일을 모두 빼고 `build/src/`에 놓는다. DSX도 같은 89개를 뺀다. 설계 3.1절이 corecrypto를 새로 만들기로 한 것과 맞는다.
+그래서 `sources.py prepare`는 이 글이 있는 파일을 모두 빼고 `build/src/`에 놓는다. DSX도 같은 89개를 뺀다. corecrypto를 새로 만들기로 한 결정과 맞는다(O-FR-7).
 
 **libclosure (`libclosure-96`):** 소스 파일의 머리말이 `@APPLE_LLVM_LICENSE_HEADER@`라는 채워지지 않은 자리표시뿐이다. 레포에 LICENSE 파일도 없고, APSL이라는 말은 어디에도 없다. MIT 글이 있는 것은 설명 문서 `BlockImplementation.txt`와 `BlockSpec.rtf`뿐이다.
 이름으로 보아 LLVM에 낸 것과 같은 라이선스를 뜻한 듯하지만 추정이다. DSX의 `revision`은 이 소스를 "MIT and Apache-2.0"으로 적었고, DSX의 `licences.py`는 이 자리표시를 라이선스 글로 세어 넘어간다. 같은 코드에서 갈라진 것 둘은 표시가 분명하다.
@@ -164,7 +164,7 @@ GitHub에서 도는 작업(`test-dsg-userland.yml`)의 실행 기록은 2026-12-
 
 옮기기 전에 풀 것:
 
-- `build.py`는 DSX의 커널 폴더에 기댄다. `dsx/kernel/xnu/revision`의 판, `build.sh headers`가 만드는 mig와 Availability 헤더와 내보낸 헤더가 필요하다. 커널은 DSX에 남으므로(설계 4절) 이 헤더를 넘겨주는 방법을 정해야 한다.
+- `build.py`는 DSX의 커널 폴더에 기댄다. `dsx/kernel/xnu/revision`의 판, `build.sh headers`가 만드는 mig와 Availability 헤더와 내보낸 헤더가 필요하다. 커널은 DSX에 남으므로(INTENT D3) 이 헤더를 넘겨주는 방법을 정해야 한다.
 - `libxpc`, `os_log`, `notify`, `asl`, 샌드박스, 설정은 "서비스가 없다"고 답하는 대역이다. 진짜는 launchd 레포의 일이다(G4).
 - `libcorecrypto`는 부르면 프로그램을 끝낸다. `arc4random(3)`과 `mkstemp(3)`도 그렇다.
 - `include/xpc/`와 `include/corecrypto/`의 헤더는 공개된 소스가 부르는 모양을 보고 새로 쓴 것이라고 `patches/README.md`가 적는다.
