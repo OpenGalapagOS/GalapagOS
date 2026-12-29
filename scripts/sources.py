@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Fetches and verifies the sources pinned in versions.toml:
+"""Fetches, verifies and patches the sources pinned in versions.toml:
 
     sources.py list                      the pins
     sources.py fetch    [NAME|GROUP ...] the pinned commits, into .scratch/sources/
     sources.py verify   [NAME|GROUP ...] checks what was fetched against the pins
     sources.py evidence                  checks the pins against Apple's own list for the release
+    sources.py prepare  [NAME|GROUP ...] copies into build/src/ without the files that may not be
+                                         handed on, and applies patches/<NAME>/*.patch
 
 Without names every source but the group "swift" is meant, because Swift is larger than the rest
 together. "all" means everything.
@@ -15,14 +17,22 @@ import argparse
 import concurrent.futures
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCES = ROOT / ".scratch" / "sources"
+PREPARED = ROOT / "build" / "src"
+PATCHES = ROOT / "patches"
 FIELDS = {"name": str, "group": str, "url": str, "tag": str, "commit": str,
           "manifest": bool, "licence": str, "role": str}
+
+
+# Apple's corecrypto is in XNU's repository under this licence, which forbids handing on
+# what is made with it.
+FORBIDDEN = b"Internal Use License"
 
 
 class PinError(Exception):
@@ -108,6 +118,26 @@ def verify_one(url, tag, commit, dest):
         raise PinError(f"tag {tag} is {remote} upstream, pinned {commit}")
 
 
+def prepare_one(name):
+    src, dest = SOURCES / name, PREPARED / name
+    if not src.is_dir():
+        raise PinError("not fetched")
+    if dest.exists():
+        shutil.rmtree(dest)
+    shutil.copytree(src, dest, symlinks=True, ignore=shutil.ignore_patterns(".git"))
+    left_out = [p for p in dest.rglob("*")
+                if p.is_file() and not p.is_symlink() and FORBIDDEN in p.read_bytes()]
+    for p in left_out:
+        p.unlink()
+    patches = sorted((PATCHES / name).glob("*.patch"))
+    for p in patches:
+        r = subprocess.run(["patch", "-p1", "--batch", "--forward", "--fuzz=0", "--no-backup-if-mismatch",
+                            "-i", str(p)], cwd=dest, capture_output=True, text=True)
+        if r.returncode:
+            raise PinError(f"{p.name} does not apply: {(r.stdout + r.stderr).strip()[-400:]}")
+    return f"{len(patches)} patches, {len(left_out)} files left out"
+
+
 def run(items, work, jobs=4):
     failed = False
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
@@ -142,7 +172,7 @@ def evidence(data):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["list", "fetch", "verify", "evidence"])
+    ap.add_argument("command", choices=["list", "fetch", "verify", "evidence", "prepare"])
     ap.add_argument("names", nargs="*", metavar="NAME|GROUP")
     args = ap.parse_args()
     data = load()
@@ -155,7 +185,9 @@ def main():
         return 0
     if args.command == "fetch":
         return run(chosen, lambda s: fetch_one(s["url"], s["commit"], SOURCES / s["name"], s["folders"]))
-    return run(chosen, lambda s: verify_one(s["url"], s["tag"], s["commit"], SOURCES / s["name"]))
+    if args.command == "verify":
+        return run(chosen, lambda s: verify_one(s["url"], s["tag"], s["commit"], SOURCES / s["name"]))
+    return run(chosen, lambda s: prepare_one(s["name"]))
 
 
 if __name__ == "__main__":

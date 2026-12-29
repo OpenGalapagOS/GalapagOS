@@ -109,5 +109,21 @@ class Verification(unittest.TestCase):
             sources.verify_one(str(self.up), "v1", other, self.dest)
 
 
+class Prepare(unittest.TestCase):
+    def test_x_nfr6_what_may_not_be_handed_on_is_left_out(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "s/x").mkdir(parents=True)
+            (root / "s/x/good.h").write_text("int a;\n")
+            (root / "s/x/bad.h").write_text("/* Internal Use " + "License */\n")
+            old = sources.SOURCES, sources.PREPARED
+            sources.SOURCES, sources.PREPARED = root / "s", root / "b"
+            try:
+                sources.prepare_one("x")
+            finally:
+                sources.SOURCES, sources.PREPARED = old
+            self.assertEqual([p.name for p in (root / "b/x").iterdir()], ["good.h"])
+
+
 if __name__ == "__main__":
     unittest.main()
