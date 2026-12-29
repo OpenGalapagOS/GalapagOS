@@ -30,12 +30,17 @@ These documents are for every repository of GalapagOS. The others have no copies
 
 ## Branches
 
-The same four as in DSX: work happens on `develop`, the next release is prepared on `preview`, and
-`release` and `main` are made from `preview` without the planning documents by
+**This repository** has the same four as DSX: work happens on `develop`, the next release is prepared
+on `preview`, and `release` and `main` are made from `preview` without the planning documents by
 `.github/scripts/release/sync-release.sh`. `main` is the default branch.
+
+**Every other repository of GalapagOS** has only `main` and `develop` (owner, 2026-12-30). Work happens
+on `develop`, and `main` gets it through a pull request. They have no `preview`, no `release` and no
+release script.
 
 A repository that is a fork has one more, `sync`: the upstream branch as it is, with none of our
 commits. Upstream's changes come in there and go from there into `develop` through a pull request.
+None of upstream's other branches is kept.
 
 ## Where a rule names a folder of DSA or DSX
 
