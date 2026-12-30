@@ -146,7 +146,7 @@ flowchart TB
 
 레포는 모두 만들어 두었다(2026-12-30 소유자). 새로 쓰는 레포에는 README에 적은 역할과 경계만 있고 코드는 없다. 표의 단계는 쓰기 시작하는 때다.
 
-fork한 레포에는 라이선스가 맞지 않는 원본의 파일을 빼고 받는다(2026-12-30 소유자: GPL은 빼고 fork한다). 원본의 `LICENSE`가 MIT여도 파일마다 다르다. AppKit에서 GPL-3.0인 파일 596개를, OpenSwiftUI에서 7개를 뺐고, 목록은 그 레포의 `.github/scripts/sync/excluded.txt`에 있다. 뺀 것은 새로 쓴다. 그때까지 AppKit은 통째로 지어지지 않는다.
+fork한 레포는 라이선스가 맞지 않는 원본의 파일을 빼고 받는다(2026-12-30 소유자: GPL은 빼고 fork한다). 뺀 파일은 AppKit이 596개(§3.2), OpenSwiftUI가 7개이고, 목록은 그 레포의 `.github/scripts/sync/excluded.txt`에 있다.
 
 ### 레포 사이의 경계
 
