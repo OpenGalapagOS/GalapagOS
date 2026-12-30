@@ -121,8 +121,8 @@ def verify_one(url, tag, commit, dest):
         raise PinError(f"tag {tag} is {remote} upstream, pinned {commit}")
 
 
-def prepare_one(name, into=PREPARED, patched=PATCHES):
-    src, dest = SOURCES / name, into / name
+def prepare_one(name, into=PREPARED, patched=PATCHES, sources=None):
+    src, dest = (sources or SOURCES) / name, into / name
     if not src.is_dir():
         raise PinError("not fetched")
     if dest.exists():
@@ -203,6 +203,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["list", "fetch", "verify", "evidence", "prepare", "dsx"])
     ap.add_argument("names", nargs="*", metavar="NAME|GROUP|PATH")
+    ap.add_argument("--sources", type=pathlib.Path, default=SOURCES, metavar="FOLDER",
+                    help="where fetch puts the sources, and verify and prepare find them")
     ap.add_argument("--into", type=pathlib.Path, default=PREPARED, metavar="FOLDER")
     ap.add_argument("--patches", type=pathlib.Path, default=PATCHES, metavar="FOLDER")
     args = ap.parse_args()
@@ -213,16 +215,17 @@ def main():
         if len(args.names) != 1:
             raise PinError("dsx takes the path of one checkout")
         return dsx(data, pathlib.Path(args.names[0]))
+    fetched = args.sources.resolve()
     chosen = [(s["name"], s) for s in select(data, args.names)]
     if args.command == "list":
         for name, s in chosen:
             print(f"{s['group']:8} {name:22} {s['tag']:26} {s['commit'][:12]}  {s['licence']}")
         return 0
     if args.command == "fetch":
-        return run(chosen, lambda s: fetch_one(s["url"], s["commit"], SOURCES / s["name"], s["folders"]))
+        return run(chosen, lambda s: fetch_one(s["url"], s["commit"], fetched / s["name"], s["folders"]))
     if args.command == "verify":
-        return run(chosen, lambda s: verify_one(s["url"], s["tag"], s["commit"], SOURCES / s["name"]))
-    return run(chosen, lambda s: prepare_one(s["name"], args.into.resolve(), args.patches.resolve()))
+        return run(chosen, lambda s: verify_one(s["url"], s["tag"], s["commit"], fetched / s["name"]))
+    return run(chosen, lambda s: prepare_one(s["name"], args.into.resolve(), args.patches.resolve(), fetched))
 
 
 if __name__ == "__main__":

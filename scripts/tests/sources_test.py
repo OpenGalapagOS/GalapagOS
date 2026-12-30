@@ -127,6 +127,14 @@ class Prepare(unittest.TestCase):
                 sources.prepare_one("x", root / "b")
             self.assertEqual([p.name for p in (root / "b/x").iterdir()], ["good.h"])
 
+    def test_o_fr6_the_sources_can_be_in_another_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "elsewhere/x").mkdir(parents=True)
+            (root / "elsewhere/x/a.h").write_text("int a;\n")
+            sources.prepare_one("x", root / "b", root / "p", root / "elsewhere")
+            self.assertEqual((root / "b/x/a.h").read_text(), "int a;\n")
+
     def test_o_fr6_another_repository_s_patches_are_applied(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
