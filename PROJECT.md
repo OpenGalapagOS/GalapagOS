@@ -64,7 +64,7 @@ DSX의 작업 계획 G2~G10을 그대로 따른다. 단계 번호는 DSX의 `PRO
 
 | 층 | DSX의 문서 | GalapagOS의 설계 |
 |---|---|---|
-| AppKit | GNUstep 라이브러리(LGPL)를 참고한다 | darling-cocotron(MIT)을 fork한다 |
+| AppKit | GNUstep 라이브러리(LGPL)를 참고한다 | darling-cocotron(MIT)을 fork하고, 섞여 있는 GPL-3.0 파일은 빼고 새로 쓴다 |
 | Core Animation, CoreGraphics, CoreText | 직접 만든다 | AppKit의 fork에 포함된다 |
 | UIKit | 쓸 만한 공개 구현이 없다 | WinObjC를 먼저 검토한다 |
 | SwiftUI | OpenSwiftUI에서 상태와 레이아웃을 쓰고 그리는 층은 만든다 | OpenSwiftUI를 fork하고 AppKit과 Core Animation 위에 그리는 부분을 쓴다 |
