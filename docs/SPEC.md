@@ -151,6 +151,24 @@ iCloud, App Store, 푸시처럼 Apple 서버에 묶인 기능은 만들지 않�
 - 수용 기준: 배포물에 iCloud, App Store, 푸시 서버에 붙는 코드가 없다.
 - 근거: INTENT D1. DSX G-FR-5
 
+### O-FR-19 계층마다 따로 설치한다 (`Draft`)
+GalapagOS의 배포물은 ARCHITECTURE §7의 계층마다 패키지 하나다. 계층 하나를 빼도 나머지의 파일은 바뀌지 않는다.
+
+- 패키지는 자기 파일의 목록, 자기가 기대는 계층, 함께 바뀌어야 하는 계층을 적는다. DSX는 이것을 읽어 고를 수 있는 조합을 보인다.
+- 앱과 앱의 데이터는 어느 계층의 패키지에도 들지 않는다.
+
+- 수용 기준: 파일 하나가 두 패키지에 들지 않고, 이미지의 모든 파일이 어느 패키지엔가 든다.
+- 수용 기준: 계층 하나를 뺐다가 다시 넣으면 이미지가 처음과 바이트까지 같다.
+- 근거: INTENT D13. DSX G-FR-9
+
+### O-FR-20 계층은 공개 API로만 만난다 (`Draft`)
+우리 계층의 바이너리는 다른 계층의 것 가운데 공개된 이름만 쓴다. 고정된 바탕의 이름과, 우리 UIKit과 데스크톱이 부르는 SkyLight의 이름은 예외다. 예외인 계층은 함께 바뀌는 계층으로 적는다(O-FR-19).
+
+- 수용 기준: 계층마다 다른 계층에 내보이는 공개 이름의 목록이 있다. 바이너리가 다른 계층에서 가져오는 이름이 그 목록에 없으면 시험이 떨어지고, 그 이름과 파일을 말한다.
+- 수용 기준: 다른 계층의 서비스에 보내는 Mach와 XPC 메시지도 같은 방법으로 센다.
+- 수용 기준: 계층 하나를 공개 API만 가진 시험용 대역으로 바꾸어도 나머지 계층의 시험이 통과한다. 대역은 우리가 쓴 것이다.
+- 근거: INTENT D13. DSX G-FR-9
+
 ## 5. 비기능
 
 ### O-NFR-1 라이선스 (`Draft`)
@@ -193,7 +211,7 @@ iCloud, App Store, 푸시처럼 Apple 서버에 묶인 기능은 만들지 않�
 | O-FR-6 | 바탕을 공개된 소스로 짓는다 | D5 | Libsystem | `Draft` |
 | O-FR-7 | 암호의 바탕을 새로 만든다 | C4, D5 | Libsystem | `Draft` |
 | O-FR-8 | 시스템 서비스 | D5 | launchd | `Draft` |
-| O-FR-9 | 앱이 시스템에 묻는 일 | D5 | CoreServices | `Draft` |
+| O-FR-9 | 앱이 시스템에 묻는 일 | D5 | CoreServices, Foundation(CFNetwork) | `Draft` |
 | O-FR-10 | Foundation | D5 | Foundation | `Draft` |
 | O-FR-11 | macOS 앱의 창 | D4 | AppKit, WindowServer | `Draft` |
 | O-FR-12 | 글자 입력 | D8 | AppKit | `Draft` |
@@ -203,6 +221,8 @@ iCloud, App Store, 푸시처럼 Apple 서버에 묶인 기능은 만들지 않�
 | O-FR-16 | 소리와 영상 | D5 | AVFoundation | `Draft` |
 | O-FR-17 | 데스크톱 환경 | D9 | Desktop | `Draft` |
 | O-FR-18 | Apple 서버 기능은 없다 | D1 | 모두 | `Draft` |
+| O-FR-19 | 계층마다 따로 설치한다 | D13 | GalapagOS | `Draft` |
+| O-FR-20 | 계층은 공개 API로만 만난다 | D13 | 모두 | `Draft` |
 | O-NFR-1 | 라이선스 | C4, C5, D10 | 모두 | `Draft` |
 | O-NFR-2 | Apple의 파일이 없다 | C3 | 모두 | `Draft` |
 | O-NFR-3 | 이름과 상표 | C7, D11 | 모두 | `Draft` |

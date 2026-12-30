@@ -24,7 +24,7 @@ What is published as source is taken from there, and the rest is written anew.
 Linux, as the part of DSG above the kernel. On a Mac, DSG uses the Mac's own frameworks instead.
 
 This repository is where the parts come together. It pins the version of every source, and fetches
-and checks them. Each framework is to have a repository of its own.
+and checks them. Each framework has a repository of its own.
 
 ## Status
 
