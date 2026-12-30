@@ -29,8 +29,8 @@ DSX의 작업 계획 G2~G10을 그대로 따른다. 단계 번호는 DSX의 `PRO
 |---|---|---|---|---|---|
 | G2 | 바탕을 Apple의 SDK 없이 짓는다 | Libsystem, GalapagOS | O-FR-3, O-FR-6, O-FR-7 | 없음 | 진행 중 |
 | G3 | Metal | Indium | O-FR-15 | 없음 | DSX의 `subsystems/dsg/metal`에 첫 부분이 있다 |
-| G4 | 첫 프로그램을 XNU 위에서 돌리기, launchd | launchd, GalapagOS(이미지) | O-FR-4, O-FR-8 | G2. 실행은 DSX의 G1 | 시작하지 않았다 |
-| G5 | CoreFoundation, Foundation, Combine | Foundation | O-FR-10 | G2(Swift 런타임 포함) | 시작하지 않았다 |
+| G4 | 첫 프로그램을 XNU 위에서 돌리기, launchd | launchd, GalapagOS(이미지) | O-FR-4, O-FR-8 | G2. 실행은 DSX의 G1 | 진행 중 |
+| G5 | CoreFoundation, Foundation, Combine | Foundation | O-FR-10 | G2(Swift 런타임 포함) | 진행 중 |
 | G6 | CoreGraphics, CoreText, Core Animation, WindowServer | AppKit, WindowServer, CoreServices(IOKit) | O-FR-11 | G3, G5 | 시작하지 않았다 |
 | G7 | AppKit과 macOS 앱의 창 | AppKit, CoreServices, Foundation(CFNetwork), CoreImage(ImageIO), AVFoundation(AppKit이 쓰는 소리) | O-FR-9, O-FR-11, O-FR-12 | G6, Q1 | 시작하지 않았다 |
 | G8 | UIKit, SwiftUI, iOS 앱 | UIKit, OpenSwiftUI | O-FR-13, O-FR-14 | G7, Q2 | 시작하지 않았다 |
@@ -52,7 +52,7 @@ DSX의 작업 계획 G2~G10을 그대로 따른다. 단계 번호는 DSX의 `PRO
 |---|---|---|
 | T1 | 짓고 파일을 검사한다. 종류, 이름, 풀리지 않은 기호, 서명 | 된다. Libsystem의 `build.py check` |
 | T2 | 우리가 쓴 코드를 Linux용으로 지어 함수마다 시험한다. arm64는 QEMU의 사용자 모드로 돌린다 | 된다 |
-| T3 | 지은 Mach-O를 Linux의 프로세스 하나에 올려 함수를 부른다. 커널에 묻는 것은 시험이 정한 답만 받고, 정하지 않은 물음은 이름을 말하고 실패한다. 앱을 돌리는 길이 아니고 배포하지 않는다(INTENT C2) | 된다. Libsystem의 `tests/built/`. 다른 부품 레포는 아직 그것을 부르지 못한다 |
+| T3 | 지은 Mach-O를 Linux의 프로세스 하나에 올려 함수를 부른다. 커널에 묻는 것은 시험이 정한 답만 받고, 정하지 않은 물음은 이름을 말하고 실패한다. 앱을 돌리는 길이 아니고 배포하지 않는다(INTENT C2) | 된다. Libsystem의 `tests/built/`. Foundation도 그것을 부른다 |
 | T4 | DSG의 커널 위에서 돌린다. 프로세스, Mach 메시지, 서비스, 이미지 | 안 된다. DSX의 G1이 프로그램을 돌려야 한다 |
 | T5 | 실제 PC에 설치해 손으로 본다. 창, 글자 입력, 소리(SPEC §6) | 안 된다. T4와 G7 뒤 |
 
@@ -77,7 +77,7 @@ arm64로 짓고 arm64e(포인터 서명)로는 짓지 않는다. 다른 회사�
 
 | ID | 할 일 | 레포 | 기다리는 것 | 시험 | 끝난 것으로 보는 때 | 상태 |
 |---|---|---|---|---|---|---|
-| G4.1 | libxpc의 자료형. 사전, 배열, 문자열, 숫자, 자료와 복사, 비교, 설명, 바이트로 적고 읽기 | launchd, Libsystem(대역 바꾸기) | G2.0 | T1, T2, T3 | 공개된 API의 자료형 함수가 모두 있고, 적은 것을 읽으면 처음과 같다. 깨진 바이트는 거절한다 | 지금 |
+| G4.1 | libxpc의 자료형. 사전, 배열, 문자열, 숫자, 자료와 복사, 비교, 설명, 바이트로 적고 읽기 | launchd, Libsystem(대역 바꾸기) | G2.0 | T1, T2, T3 | 공개된 API의 자료형 함수가 모두 있고, 적은 것을 읽으면 처음과 같다. 깨진 바이트는 거절한다 | T3까지 (2026-12-30). 파일과 공유 메모리를 담은 값은 T4 |
 | G4.2 | libxpc의 연결. Mach 메시지와 libdispatch 위에서 묻고 답한다 | launchd | G4.1 | T3(두 끝을 한 프로세스에서), T4 | 서비스와 앱이 메시지를 주고받고, 한쪽이 끝나면 다른 쪽이 안다 | |
 | G4.3 | launchd. `launchd.plist`를 읽고, 서비스의 상태를 맡고, 켜고, 끝나면 다시 켠다. 옛 판에서 시작할지 새로 쓸지를 먼저 견준다 | launchd | G4.1 | T2(읽기와 상태), T4(켜기) | O-FR-8의 수용 기준 | |
 | G4.4 | 가장 작은 이미지. dyld, libSystem, launchd, 첫 프로그램 | GalapagOS(`systems/image/`) | G2.7, G4.3 | T1, T4 | O-FR-4의 수용 기준. DSG에서 첫 프로그램이 글을 쓰고 끝난다 | DSX의 G1을 기다린다 |
@@ -87,8 +87,8 @@ arm64로 짓고 arm64e(포인터 서명)로는 짓지 않는다. 다른 회사�
 
 | ID | 할 일 | 레포 | 기다리는 것 | 시험 | 끝난 것으로 보는 때 | 상태 |
 |---|---|---|---|---|---|---|
-| G5.1 | CoreFoundation을 swift-corelibs-foundation의 C 소스로 두 프로세서에 맞게 짓는다 | GalapagOS(판), Foundation | G2.2 | T1, T3 | `CoreFoundation.framework`가 지어지고, 문자열, 컬렉션, 날짜, 속성 목록의 함수가 맞는 답을 낸다 | 다음 |
-| G5.2 | CoreFoundation의 자료형이 Objective-C의 객체로도 쓰이게 한다(toll-free bridging) | Foundation | G5.1 | T3 | `CFString`에 `NSString`의 메서드를 보내고 그 반대도 된다. 상수 문자열도 같다 | |
+| G5.1 | CoreFoundation을 swift-corelibs-foundation의 C 소스로 두 프로세서에 맞게 짓는다 | GalapagOS(판), Foundation | G2.2 | T1, T3 | `CoreFoundation.framework`가 지어지고, 문자열, 컬렉션, 날짜, 속성 목록의 함수가 맞는 답을 낸다 | T3까지 (2026-12-30). 실행 루프는 T4. 헤더에 있고 아직 없는 이름 199개는 Foundation의 `missing.txt`, 찾은 것은 RESEARCH R10 |
+| G5.2 | CoreFoundation의 자료형이 Objective-C의 객체로도 쓰이게 한다(toll-free bridging) | Foundation | G5.1 | T3 | `CFString`에 `NSString`의 메서드를 보내고 그 반대도 된다. 상수 문자열도 같다 | 지금 |
 | G5.3 | Foundation의 Objective-C 쪽을 새로 쓴다. 값과 컬렉션, 파일, 실행 고리, 직렬화의 차례다 | Foundation | G5.2 | T1, T3, T4 | O-FR-10의 수용 기준 가운데 Objective-C | |
 | G5.4 | Foundation의 Swift 쪽과 Combine | Foundation | G5.3, G2.6 | T1, T3, T4 | O-FR-10의 수용 기준 가운데 Swift | |
 
