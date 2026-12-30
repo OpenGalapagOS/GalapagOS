@@ -211,7 +211,7 @@ GalapagOS의 배포물은 ARCHITECTURE §7의 계층마다 패키지 하나다. 
 | O-FR-6 | 바탕을 공개된 소스로 짓는다 | D5 | Libsystem | `Draft` |
 | O-FR-7 | 암호의 바탕을 새로 만든다 | C4, D5 | Libsystem | `Draft` |
 | O-FR-8 | 시스템 서비스 | D5 | launchd | `Draft` |
-| O-FR-9 | 앱이 시스템에 묻는 일 | D5 | CoreServices | `Draft` |
+| O-FR-9 | 앱이 시스템에 묻는 일 | D5 | CoreServices, Foundation(CFNetwork) | `Draft` |
 | O-FR-10 | Foundation | D5 | Foundation | `Draft` |
 | O-FR-11 | macOS 앱의 창 | D4 | AppKit, WindowServer | `Draft` |
 | O-FR-12 | 글자 입력 | D8 | AppKit | `Draft` |

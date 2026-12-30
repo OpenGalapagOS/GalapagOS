@@ -214,3 +214,23 @@ GitHub에서 도는 작업(`test-dsg-userland.yml`)의 실행 기록은 2026-12-
 2. **launchd는 고르는 계층에 들기 어렵다.** 짝인 libxpc가 libSystem 안에 있다. 시스템 서비스 계층은 launchd가 띄우는 것으로 줄인다.
 3. **표에 없는 것이 있다.** dyld와 libSystem, WindowServer, CoreServices, CoreImage와 ImageIO, Accelerate, CFNetwork, Security, CoreData, Combine이다. 넣은 자리는 ARCHITECTURE §7에 있고, 근거가 없는 자리는 제안이다.
 4. **데스크톱만 따로 바꾸기는 어렵다.** DSX의 G-FR-9는 데스크톱을 바꿔도 다른 계층의 선택이 그대로라는 것을 수용 기준으로 둔다. Apple의 데스크톱 프로그램(Dock, Finder)은 Apple의 AppKit과 WindowServer를 비공개로 부를 것이므로 함께 바뀐다 [추론]. 같은 요구사항의 "함께 바뀌어야 하는 계층은 함께 바꾼다"와도 부딪친다.
+
+## R7. 레포의 경계 (2026-12-30)
+
+질문: 남은 레포 여덟을 만들기 전에, 무엇을 어느 레포에 두어야 한 변경이 늘 두 레포를 고치게 되지 않는가.
+
+방법: AppKit의 원본(darling-cocotron `031a7ef`)의 소스와 빌드 파일, swift-corelibs-foundation의 폴더, Apple의 launchd-842.92.1을 읽었다. 돌려 보지 않았다.
+
+| 본 것 | 뜻 |
+|---|---|
+| 원본은 창 시스템과 말하는 코드를 CoreGraphics의 `CGS*` 파일에 두고, X11과 Wayland를 그 뒤에서 갈아 끼운다(`CoreGraphics/CGS.m`). AppKit에도 X11과 Wayland에 맞춘 부분이 따로 있다 | CoreGraphics에는 갈아 끼우는 경계가 이미 있고 SkyLight가 그 자리에 들어간다. AppKit의 그 부분도 SkyLight를 부르는 것으로 바꾼다 |
+| 이름이 `CGS`로 시작하는 파일 115개 가운데 57개의 머리말이 GPL-3.0이다. `CGSConnection.m`, `CGSWindow.m`, `CGS.m`이 든다. 레포의 `LICENSE`는 MIT다 | 창에 대한 코드는 원본에서 가져올 수 없고 새로 쓴다. 새로 쓰는 것은 fork가 아니라 WindowServer 레포에 둔다 |
+| AppKit은 ImageIO, CoreServices, UniformTypeIdentifiers, CoreAudio, AudioToolbox, OpenGL을 링크한다(`AppKit/CMakeLists.txt`). CoreGraphics는 IOKit, IOSurface, ColorSync를 링크한다 | ImageIO와 소리의 일부는 G7, IOKit은 G6에 있어야 한다. IOSurface, ColorSync, OpenGL은 설계에 없었다 |
+| CoreImage의 클래스 몇 개가 원본의 QuartzCore 폴더에 있지만 빌드 파일에서 빠져 있다 | CoreImage 레포의 것과 겹치지 않는다 |
+| CoreAutoLayout은 Foundation을 링크하고, Foundation이 그것을 다시 내보낸다(`CMakeLists.txt`의 설명) | 레포를 통째로 하나씩 지을 수 없다 |
+| swift-corelibs-foundation에 `Sources/FoundationNetworking`이 있고 `URLSession`이 그 안에 있다 | CFNetwork를 Foundation과 따로 두면 한 소스를 두 레포가 나눠 갖는다 |
+| launchd-842.92.1의 소스 38개 가운데 31개가 Apache-2.0이다. `liblaunch/launchd.ops`와 `src/`의 `config.h`, `helper.defs`, `ktrace.c`, `ktrace.h`, `log.c`, `log.h`에는 표시가 없다 | 옛 판에서 시작하는 길이 라이선스로는 열려 있다. libxpc는 여전히 새로 써야 한다(R2) |
+
+이름: 여덟 레포의 이름은 Apple의 상표 목록에 없다(2026-12-29에 받은 사본). `Foundation`은 `FoundationDB`의 일부로만, `WebKit`은 그대로 있다.
+
+결정: ARCHITECTURE §4. 설계의 레포 목록은 그대로 두고, CFNetwork는 CoreServices에서 Foundation으로, PDFKit은 CoreImage에서 AppKit으로 옮겼다.

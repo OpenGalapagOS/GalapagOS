@@ -126,23 +126,34 @@ flowchart TB
 
 레포를 나누고 고치는 규칙은 INTENT D6에 있다.
 
-| 레포 | 담는 것 | 하나로 묶는 까닭 | 원본 | 만드는 때 |
+| 레포 | 담는 것 | 하나로 묶는 까닭 | 원본 | 쓰는 단계 |
 |---|---|---|---|---|
 | GalapagOS | 전체 빌드, 레포마다의 고정된 판, 이미지 만들기, 함께 도는 시험, 문서 | 조립하는 곳이 하나여야 판이 어긋나지 않음 | 새로 | 처음 |
-| Libsystem | dyld, Libc, libpthread, libmalloc, Libsystem, objc4, libdispatch의 패치와 빌드 | 한 라이브러리로 묶여 나가고 서로의 내부를 씀 | Apple 공개 소스에 패치 | 처음. DSX의 `subsystems/dsg/userland`에 있는 것을 옮김 |
-| Foundation | CoreFoundation, Foundation, Combine | Foundation이 CoreFoundation 위에 놓임 | swift-corelibs-foundation에 패치 | G5 |
-| AppKit | AppKit, CoreGraphics, CoreText, QuartzCore, CoreAutoLayout, CoreData | 네 가지가 함께 바뀌고, 원본도 한 레포라 나누면 원본의 변경을 못 받음 | darling-cocotron의 fork | G6 |
+| Libsystem | dyld, Libc, libpthread, libmalloc, Libsystem, objc4, libdispatch의 패치와 빌드, Swift 런타임 | 한 라이브러리로 묶여 나가고 서로의 내부를 씀 | Apple 공개 소스에 패치 | 처음. DSX의 `subsystems/dsg/userland`에 있는 것을 옮김 |
+| Foundation | CoreFoundation, Foundation, CFNetwork, Combine | Foundation이 CoreFoundation 위에 놓이고, `URLSession`의 클래스가 CFNetwork에 있음 | swift-corelibs-foundation에 패치. CFNetwork는 정하지 않음(PROJECT Q4) | G5. CFNetwork는 G7 |
+| AppKit | AppKit, CoreGraphics, CoreText, QuartzCore, CoreAutoLayout, CoreData, ColorSync, PDFKit | 네 가지가 함께 바뀌고, 원본도 한 레포라 나누면 원본의 변경을 못 받음 | darling-cocotron의 fork | G6 |
 | UIKit | UIKit과 iOS 앱의 시작, 제스처 | iOS 앱에서만 쓰임 | 새로. WinObjC를 검토 | G8 |
 | OpenSwiftUI | SwiftUI와 그 상태 계산(AttributeGraph) | 원본의 이름을 유지 | OpenSwiftUI의 fork | G8 |
-| WindowServer | WindowServer, SkyLight, DSX로 넘기는 약속 | 서버와 그것을 부르는 라이브러리가 한 약속을 씀 | 새로 | G6 |
-| AVFoundation | CoreAudio, AudioToolbox, CoreMedia, CoreVideo, VideoToolbox, AVFoundation | 자료 형식을 함께 씀 | 새로 | G10 |
-| CoreImage | CoreImage, ImageIO, Accelerate, PDFKit | 그림 자료를 다루는 것끼리 묶음 | 새로 | 앱이 요구할 때 |
-| CoreServices | LaunchServices, Security, CFNetwork, SystemConfiguration, IOKit의 앱 쪽 | 앱이 시스템에 묻는 일 | 새로. Security 등은 Apple 공개 소스에 패치 | G7 |
-| launchd | launchd, libxpc, `cfprefsd`, `pboard`, 알림과 글꼴 서비스 | 모두 launchd가 켜고 XPC로 말함 | 새로 | G4 |
+| WindowServer | WindowServer, SkyLight, IOSurface, DSX로 넘기는 약속 | 서버와 그것을 부르는 라이브러리가 한 약속을 씀 | 새로 | G6 |
+| AVFoundation | CoreAudio, AudioToolbox, CoreMedia, CoreVideo, VideoToolbox, AVFoundation | 자료 형식을 함께 씀 | 새로 | G10. AppKit이 쓰는 소리는 G7 |
+| CoreImage | CoreImage, ImageIO, Accelerate | 그림 자료를 다루는 것끼리 묶음 | 새로 | ImageIO는 G7, 나머지는 앱이 요구할 때 |
+| CoreServices | LaunchServices, UniformTypeIdentifiers, Security, SystemConfiguration, mDNSResponder, IOKit의 앱 쪽 | 앱이 시스템에 묻는 일 | 새로. Security, SystemConfiguration, mDNSResponder, IOKit은 Apple 공개 소스에 패치 | G7. IOKit은 G6 |
+| launchd | launchd, libxpc, `cfprefsd`, `pboard`, 알림과 기록과 글꼴 서비스, 그리고 이 서비스에 말하는 라이브러리 | 모두 launchd가 켜고 XPC로 말함 | 새로. launchd는 옛 판에서 시작할 수 있음(RESEARCH R7) | G4 |
 | Indium | Metal, MetalKit, 셰이더 번역 | 원본의 이름을 쓰되 Metal과 맞게 첫 글자를 대문자로 | indium의 fork | DSX의 `subsystems/dsg/metal`에 있는 것을 옮김 |
-| Desktop | 바탕화면, 앱 막대, 앱 목록, 메뉴 막대, 파일 관리자, iPadOS와 iOS의 홈 화면 | 우리 디자인의 프로그램들 | 새로 | 마지막 |
+| Desktop | 바탕화면, 앱 막대, 앱 목록, 메뉴 막대, 파일 관리자, 설정, iPadOS와 iOS의 홈 화면 | 우리 디자인의 프로그램들 | 새로 | 마지막 |
 
-fork는 소유자의 지시(2026-12-30)로 표의 때보다 먼저 만든다.
+레포는 모두 만들어 두었다(2026-12-30 소유자). 새로 쓰는 레포에는 README에 적은 역할과 경계만 있고 코드는 없다. 표의 단계는 쓰기 시작하는 때다.
+
+### 레포 사이의 경계
+
+- **WindowServer와 AppKit은 레포 둘이다.** 한 계층(§7)이지만 AppKit은 원본을 계속 받는 fork이고 WindowServer는 새로 쓰는 코드다. UIKit과 데스크톱은 AppKit 없이 창 서버를 쓴다. 그래서 경계는 SkyLight의 C 함수다. SkyLight와 서버 사이의 메시지는 WindowServer 레포만 안다.
+- **창에 대한 코드는 AppKit 레포에 두지 않는다.** 원본은 창 시스템과 말하는 코드를 CoreGraphics 안(`CGS*`)에 두었는데, 창과 연결을 맡는 파일이 GPL-3.0이라 쓸 수 없다(RESEARCH R7). SkyLight가 그 자리를 대신한다. CoreGraphics의 공개 함수 가운데 창, 화면, 이벤트에 대한 것(`CGWindowList*`, `CGDisplay*`, `CGEvent*`)도 SkyLight를 부르므로, 그 이름은 창 계층이 그리기 계층에 내보이는 목록에 든다(O-FR-20).
+- **서버는 레이어가 아니라 그림을 받는다.** 앱이 QuartzCore로 레이어를 그리고, 다 된 그림을 IOSurface에 담아 넘긴다. IOSurface는 커널, GPU, 영상도 함께 쓰는 공개 API이므로 고정된 바탕과 함께 싣는다.
+- **서비스와 그것에 말하는 라이브러리는 같은 레포에 둔다.** 둘 사이의 메시지가 바뀌면 둘을 함께 고쳐야 한다. `cfprefsd`를 부르는 CoreFoundation이나 `pboard`를 부르는 AppKit은 launchd 레포의 라이브러리를 부른다. `notifyd`는 예외다. 라이브러리와 서버가 모두 공개된 Libnotify이고, 라이브러리는 Libsystem이 짓는다.
+- **PDFKit은 AppKit 레포에 둔다.** 보이는 것이 AppKit의 뷰다. CoreImage 레포는 AppKit이 ImageIO를 쓰므로 AppKit을 부르지 않는다.
+- **짓는 순서는 레포가 아니라 라이브러리로 정한다.** Foundation은 AppKit 레포의 CoreAutoLayout을 다시 내보내고 CoreAutoLayout은 Foundation을 쓴다. libSystem은 launchd 레포의 libxpc를 구성원으로 두고 libxpc는 libSystem을 쓴다. 레포를 통째로 하나씩 지을 수 없으므로 순서는 이 레포가 정한다.
+
+레포를 두지 않는 것: WebKit과 OpenAL은 판을 고정하고 패치를 `patches/<이름>/`에 둔다. WebKit은 Apple의 상표 목록에도 있어 레포 이름으로 쓰지 않는다. OpenGL은 정하지 않았다(PROJECT Q9).
 
 ## 5. 데스크톱 환경의 경계
 
@@ -202,15 +213,15 @@ systems/image/               계층마다의 패키지와 이미지 만들기, �
 
 | 이름 | 들어가는 것 | 레포 |
 |---|---|---|
-| 고정된 바탕 | dyld, libSystem과 그 구성원(libdispatch, libxpc 포함), libobjc, Swift 런타임, 그리고 libSystem 안에 짝이 있는 서비스인 launchd, `notifyd`, `logd`(제안, PROJECT Q7) | Libsystem, launchd. Swift 런타임은 판 고정 |
+| 고정된 바탕 | dyld, libSystem과 그 구성원(libdispatch, libxpc 포함), libobjc, Swift 런타임, 그리고 libSystem 안에 짝이 있는 서비스인 launchd, `notifyd`, `logd`(제안, PROJECT Q7) | Libsystem(Swift 런타임 포함), launchd |
 
 **고르는 것:**
 
 | 계층 | 들어가는 것 | 레포 | `systems/` | 다른 계층에 내보이는 것 |
 |---|---|---|---|---|
-| Foundation | CoreFoundation, Foundation, Combine, CFNetwork, CoreData, 설정(`cfprefsd`) | Foundation. CFNetwork는 CoreServices, CoreData는 AppKit, `cfprefsd`는 launchd 레포에서 | `frameworks` | CF와 Foundation의 공개 API, 상수 문자열의 클래스 |
+| Foundation | CoreFoundation, Foundation, Combine, CFNetwork, CoreData, 설정(`cfprefsd`) | Foundation. CoreData는 AppKit, `cfprefsd`는 launchd 레포에서 | `frameworks` | CF와 Foundation의 공개 API, 상수 문자열의 클래스 |
 | 그리기 | CoreGraphics, CoreText, QuartzCore, Metal, CoreImage, ImageIO | AppKit(앞의 셋), Indium, CoreImage | `graphics`, `frameworks` | 그림, 글자, 레이어, GPU의 공개 API |
-| AppKit과 창 | AppKit, CoreAutoLayout, PDFKit, WindowServer, SkyLight | AppKit, WindowServer, CoreImage(PDFKit) | `frameworks`, `graphics` | AppKit의 공개 API. 데스크톱에 주는 창의 약속(§5) |
+| AppKit과 창 | AppKit, CoreAutoLayout, PDFKit, WindowServer, SkyLight | AppKit, WindowServer | `frameworks`, `graphics` | AppKit의 공개 API. 데스크톱에 주는 창의 약속(§5) |
 | UIKit | UIKit, iOS 앱의 시작 | UIKit | `frameworks` | UIKit의 공개 API |
 | SwiftUI | SwiftUI, AttributeGraph | OpenSwiftUI | `frameworks` | SwiftUI의 공개 API |
 | 소리와 영상 | CoreAudio, AudioToolbox, CoreMedia, CoreVideo, VideoToolbox, AVFoundation | AVFoundation | `media` | 저마다의 공개 API |
@@ -219,7 +230,7 @@ systems/image/               계층마다의 패키지와 이미지 만들기, �
 | 데스크톱 | 앱 런처, 앱 막대, 메뉴 막대, 파일 관리자, 설정 | Desktop | `desktop`, `apps/` | 없음 |
 | 스토어 | App Store | 없음. 우리 것은 만들지 않는다(INTENT D1) | 없음 | 없음 |
 
-Accelerate는 어느 계층에도 기대지 않는 공개 API이므로 고정된 바탕과 함께 싣는다.
+Accelerate와 IOSurface는 어느 계층에도 기대지 않는 공개 API이므로 고정된 바탕과 함께 싣는다.
 
 ### 함께 바뀌는 것
 

@@ -30,9 +30,9 @@ DSX의 작업 계획 G2~G10을 그대로 따른다. 단계 번호는 DSX의 `PRO
 | G2 | 바탕을 Apple의 SDK 없이 짓는다 | GalapagOS, Libsystem | O-FR-3, O-FR-6, O-FR-7 | 진행 중. Libsystem 레포에서 x86_64용이 끝까지 지어진다(RESEARCH R5). 남은 것은 Swift 런타임, 해시, ARM용이다 |
 | G3 | Metal | Indium | O-FR-15 | DSX의 `subsystems/dsg/metal`에 첫 부분이 있다 |
 | G4 | 첫 프로그램을 XNU 위에서 돌리기, launchd | launchd, GalapagOS(이미지) | O-FR-4, O-FR-8 | G2와 DSX의 G1 |
-| G5 | CoreFoundation, Foundation, Swift 런타임 | Foundation | O-FR-10 | G2 |
-| G6 | CoreGraphics, CoreText, Core Animation, WindowServer | AppKit, WindowServer | O-FR-11 | G3, G5 |
-| G7 | AppKit과 macOS 앱의 창 | AppKit, CoreServices | O-FR-9, O-FR-11, O-FR-12 | G6, Q1 |
+| G5 | CoreFoundation, Foundation, Combine | Foundation | O-FR-10 | G2(Swift 런타임 포함) |
+| G6 | CoreGraphics, CoreText, Core Animation, WindowServer | AppKit, WindowServer, CoreServices(IOKit) | O-FR-11 | G3, G5 |
+| G7 | AppKit과 macOS 앱의 창 | AppKit, CoreServices, Foundation(CFNetwork), CoreImage(ImageIO), AVFoundation(CoreAudio, AudioToolbox) | O-FR-9, O-FR-11, O-FR-12 | G6, Q1 |
 | G8 | UIKit, SwiftUI, iOS 앱 | UIKit, OpenSwiftUI | O-FR-13, O-FR-14 | G7, Q2 |
 | G9 | x86 호스트에서 ARM 코드 번역 | Q5 | O-FR-14 | G4 |
 | G10 | 소리와 영상 | AVFoundation | O-FR-16 | G5. 앱이 요구하는 것부터 |
@@ -59,6 +59,7 @@ DSX의 작업 계획 G2~G10을 그대로 따른다. 단계 번호는 DSX의 `PRO
 | Q5 | ARM 코드 번역을 어느 레포가 맡는가. 격리 칸에 맞춰야 하므로 DSX의 일일 수 있다 |
 | Q7 | launchd, `notifyd`, `logd`를 고정된 바탕에 둘 것인가. 짝인 라이브러리(libxpc 등)가 libSystem 안에 있어 그쪽을 제안한다(RESEARCH R6). DSX의 INTENT D14는 "시스템 서비스" 계층에 두었다 |
 | Q8 | 계층을 나누는 자리(ARCHITECTURE §7)와, Apple의 것을 고르면 함께 바뀌는 묶음. 공개되지 않은 프레임워크 쪽은 추정이다 |
+| Q9 | OpenGL을 어느 레포가 맡는가. 설계에 없었는데 AppKit의 원본이 OpenGL을 쓰고, 오래된 앱도 부른다. 첫 앱 다섯(Q1)이 쓰는지 보고 정한다 |
 
 ## DSX의 문서와 다른 것
 
