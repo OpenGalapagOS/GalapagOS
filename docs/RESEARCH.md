@@ -259,3 +259,54 @@ OpenSSL 3.5는 오래 지원하는 판이다. 지원은 2030년까지다.
 - **C 코드로 시작한다.** 지금 부르는 곳은 프로그램이 시작할 때의 작은 자료와 코드 서명뿐이다. 프로세서의 해시와 암호 명령을 쓰는 코드(`crypto/sha/asm` 등)는 큰 자료를 다루는 `CommonCrypto`를 지을 때 넣는다(PROJECT G2.4).
 
 확인: `crypto/sha`의 세 파일과 그것이 부르는 헤더 아홉에 모두 Apache-2.0 머리말이 있다.
+
+## R9. 지은 바탕을 처음 불러 보았다 (2026-12-30)
+
+질문: 지은 파일의 코드가 실제로 맞는 답을 내는가. T4(DSG의 커널)를 기다리지 않고 어디까지 볼 수 있는가.
+
+방법: Libsystem의 `tests/built/`. 지은 라이브러리를 Linux의 프로세스 하나에 올려, dyld가 하듯 주소를 맞추고 이름을 잇는다. 커널에 묻는 명령은 멈추는 명령으로 바꾸고, 시험이 정한 답을 준다. arm64는 QEMU로 돌린다. 시험 프로그램도 macOS용으로 지어 부르므로 가변 인자와 `long double`까지 앱과 같은 약속으로 부른다.
+
+결과: 두 프로세서 모두 `libSystem_initializer`와 `_objc_init`이 끝까지 돌고, 문자열, 메모리, 정렬, 숫자, 힙, 수학, 해시, Objective-C, C++의 시험이 통과한다. 걸리는 시간은 3초쯤이다.
+
+파일을 검사하는 것(T1)으로는 보이지 않던 결함 넷을 찾아 고쳤다(Libsystem PR #9).
+
+| 결함 | 고치지 않았으면 |
+|---|---|
+| lld 20은 다시 내보내는 라이브러리를 목록에 두 번 적고 번호는 한 번만 센다. dyld는 둘 다 센다 | libSystem이 이름을 엉뚱한 라이브러리에서 찾아 어떤 프로그램도 시작하지 못한다 |
+| openlibm이 `double`을 묻는 함수의 이름이 macOS에서는 `long double`의 것이다(x86_64) | `fma()` 등이 틀린 값을 낸다 |
+| `libobjc-trampolines.dylib`를 짓지 않았다 | 블록을 메서드로 쓰는 프로그램이 죽는다 |
+| `complex.h`가 arm64를 모른다 | arm64에서 복소수를 쓰는 코드가 지어지지 않는다 |
+
+시작할 때 커널에 묻는 것은 많지 않다. DSG의 커널이 답해야 하는 것이다. [관찰, `hello`보다 작은 시험 하나에서]
+
+- **Mach trap:** `mach_vm_allocate`(10), `mach_vm_deallocate`(12), `mach_vm_map`(15), `mach_port_deallocate`(18), `mach_port_construct`(24), `mach_reply_port`(26), `task_self`(28), `host_self`(29), `mach_msg2`(47). arm64는 `mach_absolute_time`(3)과 `mach_timebase_info`(89)도 부른다.
+- **메시지:** `host_info`(200), `host_get_clock_service`(206), `semaphore_create`(3418), `mach_vm_map`(4811), `task_restartable_ranges_register`(8000)와 `_synchronize`(8001). arm64는 `mach_vm_deferred_reclamation_buffer_allocate`(4822)도 보낸다.
+- **시스템 콜:** `getpid`, `ioctl`, `mprotect`, `csops`, `issetugid`, `bsdthread_register`, `getentropy`.
+- **지켜야 하는 약속:** `madvise(MADV_ZERO)`는 정말로 0으로 채워야 한다. 그러지 않으면 `calloc()`이 지저분한 메모리를 준다. arm64의 libmalloc은 16 GiB와 63 GiB 사이에 24 GiB를 한 번에 예약하고, 예약하지 못하면 프로그램을 끝낸다. 메모리는 낮은 주소부터 주어야 한다. libmalloc이 주소의 일부를 32비트에 담는다.
+- 블록을 Objective-C의 객체로 다루는 것은 CoreFoundation이 블록에 클래스를 준 뒤에만 된다. Foundation 없이 그러면 macOS에서도 죽는다 [추론]. G5.1과 G5.2가 맡는다.
+
+## R10. CoreFoundation을 macOS의 것으로 지을 수 있는가 (2026-12-30)
+
+질문: swift-corelibs-foundation의 CoreFoundation은 Swift 런타임 위에 서도록 만든 것이다. 그것을 Apple의 것과 같은 모양으로, 두 프로세서에 맞게 지을 수 있는가. 라이선스는 맞는가.
+
+방법: `swift-6.3.2-RELEASE`의 `Sources/CoreFoundation`을 Libsystem이 만든 헤더로 지어, 막히는 곳을 하나씩 고쳤다. 지은 것은 Libsystem의 시험대(R9)로 불러 보았다.
+
+결과: 지을 수 있다. C 파일 86개 가운데 고친 것은 작은 패치 둘에 다 들어간다. 문자열, 컬렉션, 숫자, 날짜, 언어, 속성 목록의 시험이 두 프로세서에서 통과한다.
+
+- **값의 모양은 고르는 것이다.** 헤더가 스스로 Swift 런타임을 고르므로(`DEPLOYMENT_RUNTIME_SWIFT`) 패치가 그것을 뒤집는다. 그러면 값의 머리가 macOS처럼 두 칸이 된다. 컴파일러가 앱에 넣는 상수 문자열도 이 모양이다.
+- **Objective-C로 가는 길은 지워져 있다.** 공개된 소스에서 `CF_IS_OBJC`는 늘 거짓이고 `CF_OBJC_FUNCDISPATCHV`는 비어 있다. 부르는 자리는 그대로 남아 있으므로 G5.2에서 그 매크로를 채우면 된다.
+- **ICU가 필요하다.** 언어, 날짜, 문자 인코딩이 모두 ICU를 부른다. swift-foundation-icu는 Apple이 고친 ICU 76.1이고, 자료가 C 소스로 들어 있어서 따로 만들 것이 없다. 지은 파일은 37 MB다.
+- **빠진 파일은 Apple의 CF-1153.18(2015년)에 있다.** `CFMachPort.c`를 옮겨 왔다. `CFMessagePort`, `CFUserNotification`, `CFXMLParser`도 거기에 있다. `CFNotificationCenter`와 파일의 속성(`CFURLCopyResourcePropertyForKey` 등)은 어디에도 없어 새로 써야 한다.
+- **원본의 결함 하나:** `CFStringGetMaximumSizeForEncoding`이 이름을 대지 않은 모든 인코딩에서 글자 하나를 한 바이트로 센다. 그래서 한글을 CP949나 EUC-KR로 바꾸면 아무것도 나오지 않았다. 패치로 고쳤고, 원본에 낼 글을 함께 두었다.
+- **Libsystem의 결함과 빈 곳 셋을 찾아 고쳤다:** lld가 숨긴 `DISPATCH_QUEUE_CONCURRENT`(PR #13), 없던 `libsystem_coreservices`(PR #11, #12), `os/log.h`의 두 이름.
+- **`kCFCoreFoundationVersionNumber`:** 26.5의 값은 공개된 소스에 없다. 옛 판의 값보다 큰 4400으로 두었고 [추정]이다.
+
+라이선스 [파일을 읽은 결과]:
+
+| 소스 | 라이선스 |
+|---|---|
+| swift-corelibs-foundation의 CoreFoundation | Apache-2.0 WITH Swift-exception. `uuid.c`와 `uuid.h`는 BSD다. 저작권 표시만 있고 허락하는 글이 없는 파일(`CFBundle_ResourceFork.c`, `CFURLComponents_URIParser.c`, `CFArray.h`와 유니코드 표 등)은 레포의 LICENSE를 따른다고 보았다 [추론] |
+| swift-foundation-icu | 파일마다 Unicode의 조건을 가리키는데 그 글이 레포에 없다. 그래서 ICU 76.1의 LICENSE를 Foundation의 `licences/`에 두고 함께 배포한다 |
+| CF | APSL-2.0 |
+
+GPL이 붙은 파일은 셋 가운데 어디에도 없다. ICU의 LICENSE에는 ICU를 짓는 스크립트의 GPL 글이 있는데, 그 스크립트는 받지도 쓰지도 않으므로 그 부분을 뺐다.
