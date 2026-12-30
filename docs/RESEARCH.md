@@ -241,3 +241,29 @@ OpenSSL 3.5는 오래 지원하는 판이다. 지원은 2030년까지다.
 - **시스템 콜:** `getpid`, `ioctl`, `mprotect`, `csops`, `issetugid`, `bsdthread_register`, `getentropy`.
 - **지켜야 하는 약속:** `madvise(MADV_ZERO)`는 정말로 0으로 채워야 한다. 그러지 않으면 `calloc()`이 지저분한 메모리를 준다. arm64의 libmalloc은 16 GiB와 63 GiB 사이에 24 GiB를 한 번에 예약하고, 예약하지 못하면 프로그램을 끝낸다. 메모리는 낮은 주소부터 주어야 한다. libmalloc이 주소의 일부를 32비트에 담는다.
 - 블록을 Objective-C의 객체로 다루는 것은 CoreFoundation이 블록에 클래스를 준 뒤에만 된다. Foundation 없이 그러면 macOS에서도 죽는다 [추론]. G5.1과 G5.2가 맡는다.
+
+## R10. CoreFoundation을 macOS의 것으로 지을 수 있는가 (2026-12-30)
+
+질문: swift-corelibs-foundation의 CoreFoundation은 Swift 런타임 위에 서도록 만든 것이다. 그것을 Apple의 것과 같은 모양으로, 두 프로세서에 맞게 지을 수 있는가. 라이선스는 맞는가.
+
+방법: `swift-6.3.2-RELEASE`의 `Sources/CoreFoundation`을 Libsystem이 만든 헤더로 지어, 막히는 곳을 하나씩 고쳤다. 지은 것은 Libsystem의 시험대(R9)로 불러 보았다.
+
+결과: 지을 수 있다. C 파일 86개 가운데 고친 것은 작은 패치 둘에 다 들어간다. 문자열, 컬렉션, 숫자, 날짜, 언어, 속성 목록의 시험이 두 프로세서에서 통과한다.
+
+- **값의 모양은 고르는 것이다.** 헤더가 스스로 Swift 런타임을 고르므로(`DEPLOYMENT_RUNTIME_SWIFT`) 패치가 그것을 뒤집는다. 그러면 값의 머리가 macOS처럼 두 칸이 된다. 컴파일러가 앱에 넣는 상수 문자열도 이 모양이다.
+- **Objective-C로 가는 길은 지워져 있다.** 공개된 소스에서 `CF_IS_OBJC`는 늘 거짓이고 `CF_OBJC_FUNCDISPATCHV`는 비어 있다. 부르는 자리는 그대로 남아 있으므로 G5.2에서 그 매크로를 채우면 된다.
+- **ICU가 필요하다.** 언어, 날짜, 문자 인코딩이 모두 ICU를 부른다. swift-foundation-icu는 Apple이 고친 ICU 76.1이고, 자료가 C 소스로 들어 있어서 따로 만들 것이 없다. 지은 파일은 37 MB다.
+- **빠진 파일은 Apple의 CF-1153.18(2015년)에 있다.** `CFMachPort.c`를 옮겨 왔다. `CFMessagePort`, `CFUserNotification`, `CFXMLParser`도 거기에 있다. `CFNotificationCenter`와 파일의 속성(`CFURLCopyResourcePropertyForKey` 등)은 어디에도 없어 새로 써야 한다.
+- **원본의 결함 하나:** `CFStringGetMaximumSizeForEncoding`이 이름을 대지 않은 모든 인코딩에서 글자 하나를 한 바이트로 센다. 그래서 한글을 CP949나 EUC-KR로 바꾸면 아무것도 나오지 않았다. 패치로 고쳤고, 원본에 낼 글을 함께 두었다.
+- **Libsystem의 결함과 빈 곳 셋을 찾아 고쳤다:** lld가 숨긴 `DISPATCH_QUEUE_CONCURRENT`(PR #13), 없던 `libsystem_coreservices`(PR #11, #12), `os/log.h`의 두 이름.
+- **`kCFCoreFoundationVersionNumber`:** 26.5의 값은 공개된 소스에 없다. 옛 판의 값보다 큰 4400으로 두었고 [추정]이다.
+
+라이선스 [파일을 읽은 결과]:
+
+| 소스 | 라이선스 |
+|---|---|
+| swift-corelibs-foundation의 CoreFoundation | Apache-2.0 WITH Swift-exception. `uuid.c`와 `uuid.h`는 BSD다. 저작권 표시만 있고 허락하는 글이 없는 파일(`CFBundle_ResourceFork.c`, `CFURLComponents_URIParser.c`, `CFArray.h`와 유니코드 표 등)은 레포의 LICENSE를 따른다고 보았다 [추론] |
+| swift-foundation-icu | 파일마다 Unicode의 조건을 가리키는데 그 글이 레포에 없다. 그래서 ICU 76.1의 LICENSE를 Foundation의 `licences/`에 두고 함께 배포한다 |
+| CF | APSL-2.0 |
+
+GPL이 붙은 파일은 셋 가운데 어디에도 없다. ICU의 LICENSE에는 ICU를 짓는 스크립트의 GPL 글이 있는데, 그 스크립트는 받지도 쓰지도 않으므로 그 부분을 뺐다.

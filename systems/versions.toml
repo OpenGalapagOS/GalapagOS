@@ -317,7 +317,7 @@ commit = "e29ee41079d35eae68d98a7479864a19f2928d84"
 manifest = false
 folders = "icuSources"
 licence = "Unicode-3.0, Apache-2.0 WITH Swift-exception"
-role = "libicucore: Apple's ICU 74 with its data"
+role = "libicucore: Apple's ICU 76 with its data"
 
 [[source]]
 name = "CF"
