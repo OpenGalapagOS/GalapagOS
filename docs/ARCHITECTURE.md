@@ -128,21 +128,23 @@ flowchart TB
 
 | 레포 | 담는 것 | 하나로 묶는 까닭 | 원본 | 쓰는 단계 |
 |---|---|---|---|---|
-| GalapagOS | 전체 빌드, 레포마다의 고정된 판, 이미지 만들기, 함께 도는 시험, 문서 | 조립하는 곳이 하나여야 판이 어긋나지 않음 | 새로 | 처음 |
-| Libsystem | dyld, Libc, libpthread, libmalloc, Libsystem, objc4, libdispatch의 패치와 빌드, Swift 런타임 | 한 라이브러리로 묶여 나가고 서로의 내부를 씀 | Apple 공개 소스에 패치 | 처음. DSX의 `subsystems/dsg/userland`에 있는 것을 옮김 |
-| Foundation | CoreFoundation, Foundation, CFNetwork, Combine | Foundation이 CoreFoundation 위에 놓이고, `URLSession`의 클래스가 CFNetwork에 있음 | swift-corelibs-foundation에 패치. CFNetwork는 정하지 않음(PROJECT Q4) | G5. CFNetwork는 G7 |
-| AppKit | AppKit, CoreGraphics, CoreText, QuartzCore, CoreAutoLayout, CoreData, ColorSync, PDFKit | 네 가지가 함께 바뀌고, 원본도 한 레포라 나누면 원본의 변경을 못 받음 | darling-cocotron의 fork | G6 |
-| UIKit | UIKit과 iOS 앱의 시작, 제스처 | iOS 앱에서만 쓰임 | 새로. WinObjC를 검토 | G8 |
-| OpenSwiftUI | SwiftUI와 그 상태 계산(AttributeGraph) | 원본의 이름을 유지 | OpenSwiftUI의 fork | G8 |
-| WindowServer | WindowServer, SkyLight, IOSurface, DSX로 넘기는 약속 | 서버와 그것을 부르는 라이브러리가 한 약속을 씀 | 새로 | G6 |
-| AVFoundation | CoreAudio, AudioToolbox, CoreMedia, CoreVideo, VideoToolbox, AVFoundation | 자료 형식을 함께 씀 | 새로 | G10. AppKit이 쓰는 소리는 G7 |
-| CoreImage | CoreImage, ImageIO, Accelerate | 그림 자료를 다루는 것끼리 묶음 | 새로 | ImageIO는 G7, 나머지는 앱이 요구할 때 |
-| CoreServices | LaunchServices, UniformTypeIdentifiers, Security, SystemConfiguration, mDNSResponder, IOKit의 앱 쪽 | 앱이 시스템에 묻는 일 | 새로. Security, SystemConfiguration, mDNSResponder, IOKit은 Apple 공개 소스에 패치 | G7. IOKit은 G6 |
-| launchd | launchd, libxpc, `cfprefsd`, `pboard`, 알림과 기록과 글꼴 서비스, 그리고 이 서비스에 말하는 라이브러리 | 모두 launchd가 켜고 XPC로 말함 | 새로. launchd는 옛 판에서 시작할 수 있음(RESEARCH R7) | G4 |
-| Indium | Metal, MetalKit, 셰이더 번역 | 원본의 이름을 쓰되 Metal과 맞게 첫 글자를 대문자로 | indium의 fork | DSX의 `subsystems/dsg/metal`에 있는 것을 옮김 |
-| Desktop | 바탕화면, 앱 막대, 앱 목록, 메뉴 막대, 파일 관리자, 설정, iPadOS와 iOS의 홈 화면 | 우리 디자인의 프로그램들 | 새로 | 마지막 |
+| [GalapagOS](https://github.com/OpenGalapagOS/GalapagOS) | 전체 빌드, 레포마다의 고정된 판, 이미지 만들기, 함께 도는 시험, 문서 | 조립하는 곳이 하나여야 판이 어긋나지 않음 | 새로 | 처음 |
+| [Libsystem](https://github.com/OpenGalapagOS/Libsystem) | dyld, Libc, libpthread, libmalloc, Libsystem, objc4, libdispatch의 패치와 빌드, Swift 런타임 | 한 라이브러리로 묶여 나가고 서로의 내부를 씀 | Apple 공개 소스에 패치 | 처음. DSX의 `subsystems/dsg/userland`에 있는 것을 옮김 |
+| [Foundation](https://github.com/OpenGalapagOS/Foundation) | CoreFoundation, Foundation, CFNetwork, Combine | Foundation이 CoreFoundation 위에 놓이고, `URLSession`의 클래스가 CFNetwork에 있음 | swift-corelibs-foundation에 패치. CFNetwork는 정하지 않음(PROJECT Q4) | G5. CFNetwork는 G7 |
+| [AppKit](https://github.com/OpenGalapagOS/AppKit) | AppKit, CoreGraphics, CoreText, QuartzCore, CoreAutoLayout, CoreData, ColorSync, PDFKit | 네 가지가 함께 바뀌고, 원본도 한 레포라 나누면 원본의 변경을 못 받음 | darling-cocotron의 fork | G6 |
+| [UIKit](https://github.com/OpenGalapagOS/UIKit) | UIKit과 iOS 앱의 시작, 제스처 | iOS 앱에서만 쓰임 | 새로. WinObjC를 검토 | G8 |
+| [OpenSwiftUI](https://github.com/OpenGalapagOS/OpenSwiftUI) | SwiftUI와 그 상태 계산(AttributeGraph) | 원본의 이름을 유지 | OpenSwiftUI의 fork | G8 |
+| [WindowServer](https://github.com/OpenGalapagOS/WindowServer) | WindowServer, SkyLight, IOSurface, DSX로 넘기는 약속 | 서버와 그것을 부르는 라이브러리가 한 약속을 씀 | 새로 | G6 |
+| [AVFoundation](https://github.com/OpenGalapagOS/AVFoundation) | CoreAudio, AudioToolbox, CoreMedia, CoreVideo, VideoToolbox, AVFoundation | 자료 형식을 함께 씀 | 새로 | G10. AppKit이 쓰는 소리는 G7 |
+| [CoreImage](https://github.com/OpenGalapagOS/CoreImage) | CoreImage, ImageIO, Accelerate | 그림 자료를 다루는 것끼리 묶음 | 새로 | ImageIO는 G7, 나머지는 앱이 요구할 때 |
+| [CoreServices](https://github.com/OpenGalapagOS/CoreServices) | LaunchServices, UniformTypeIdentifiers, Security, SystemConfiguration, mDNSResponder, IOKit의 앱 쪽 | 앱이 시스템에 묻는 일 | 새로. Security, SystemConfiguration, mDNSResponder, IOKit은 Apple 공개 소스에 패치 | G7. IOKit은 G6 |
+| [launchd](https://github.com/OpenGalapagOS/launchd) | launchd, libxpc, `cfprefsd`, `pboard`, 알림과 기록과 글꼴 서비스, 그리고 이 서비스에 말하는 라이브러리 | 모두 launchd가 켜고 XPC로 말함 | 새로. launchd는 옛 판에서 시작할 수 있음(RESEARCH R7) | G4 |
+| [Indium](https://github.com/OpenGalapagOS/Indium) | Metal, MetalKit, 셰이더 번역 | 원본의 이름을 쓰되 Metal과 맞게 첫 글자를 대문자로 | indium의 fork | DSX의 `subsystems/dsg/metal`에 있는 것을 옮김 |
+| [Desktop](https://github.com/OpenGalapagOS/Desktop) | 바탕화면, 앱 막대, 앱 목록, 메뉴 막대, 파일 관리자, 설정, iPadOS와 iOS의 홈 화면 | 우리 디자인의 프로그램들 | 새로 | 마지막 |
 
 레포는 모두 만들어 두었다(2026-12-30 소유자). 새로 쓰는 레포에는 README에 적은 역할과 경계만 있고 코드는 없다. 표의 단계는 쓰기 시작하는 때다.
+
+fork한 레포에는 라이선스가 맞지 않는 원본의 파일을 빼고 받는다(2026-12-30 소유자: GPL은 빼고 fork한다). 원본의 `LICENSE`가 MIT여도 파일마다 다르다. AppKit에서 GPL-3.0인 파일 596개를, OpenSwiftUI에서 7개를 뺐고, 목록은 그 레포의 `.github/scripts/sync/excluded.txt`에 있다. 뺀 것은 새로 쓴다. 그때까지 AppKit은 통째로 지어지지 않는다.
 
 ### 레포 사이의 경계
 
