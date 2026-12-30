@@ -117,7 +117,7 @@ SwiftMultiplatform은 보류다. GalapagOS에서 SwiftUI의 빈 부분(목록, �
 | 코드 | 라이선스 | 다루는 방법 |
 |---|---|---|
 | 새로 쓴 것 | Apache-2.0 | 별도 파일로 둔다 |
-| fork한 것(AppKit, OpenSwiftUI, Indium) | 원본 그대로(MIT, 0BSD) | 고친 파일도 원본의 라이선스를 지킨다 |
+| fork한 것(AppKit, OpenSwiftUI, Indium) | 원본 그대로(MIT, 0BSD) | 고친 파일도 원본의 라이선스를 지킨다. 원본에 섞인 GPL 파일은 빼고 새로 쓴다(2026-12-30 소유자) |
 | Apple 공개 소스 | APSL 2.0 | 소스를 넣지 않고 받아 와 패치한다. 패치는 APSL로 공개한다 |
 | Darling 본체 | GPL-3.0 | 코드를 가져오지 않는다. 구조를 이해하는 데만 쓴다 |
 | GNUstep 라이브러리 | LGPL | 참고만 한다 |

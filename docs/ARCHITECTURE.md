@@ -69,14 +69,16 @@ flowchart TB
 
 ### 3.2 앱 프레임워크
 
+**AppKit의 원본은 `LICENSE`가 MIT이지만 GPL-3.0인 파일이 섞여 있다.** 우리 fork는 그런 파일 596개(시험과 예제 142개 포함)를 `main`과 `develop`에서 뺐고, 원본을 그대로 받는 `sync`에만 남겼다. 목록은 AppKit 레포의 [`excluded.txt`](https://github.com/OpenGalapagOS/AppKit/blob/develop/.github/scripts/sync/excluded.txt)다. 뺀 것을 새로 쓰기 전에는 AppKit이 통째로 지어지지 않는다.
+
 | 층 | 하는 일 | Apple 공개 코드 | 같은 API | 참고할 레포 | 방법 |
 |---|---|---|---|---|---|
 | CoreFoundation, Foundation | 문자열, 컬렉션, 파일, 날짜 | 일부([CF](https://github.com/apple-oss-distributions/CF)는 옛 판) | 일부, 대부분 같음 | [swift-corelibs-foundation](https://github.com/swiftlang/swift-corelibs-foundation), [swift-foundation](https://github.com/swiftlang/swift-foundation) (Apache-2.0) | 판 고정, 빠진 Objective-C 쪽은 새로 |
-| AppKit | macOS 앱의 창, 버튼, 메뉴 | 비공개 | 일부 | [darling-cocotron](https://github.com/darlinghq/darling-cocotron) (MIT) | fork해서 보완 |
+| AppKit | macOS 앱의 창, 버튼, 메뉴 | 비공개 | 일부 | [darling-cocotron](https://github.com/darlinghq/darling-cocotron) (MIT, 일부 파일은 GPL-3.0) | fork해서 보완 |
 | UIKit | iOS 앱의 화면 | 비공개 | 일부 | [WinObjC](https://github.com/microsoft/WinObjC) (MIT, 2022년 멈춤), [UIKit-cross-platform](https://github.com/flowkey/UIKit-cross-platform) (MIT, Swift), [Chameleon](https://github.com/BigZaphod/Chameleon) (BSD, 2015년 멈춤) | 새로. WinObjC를 먼저 검토 |
 | SwiftUI | 선언으로 만드는 화면 | 비공개 | 일부 | [OpenSwiftUI](https://github.com/OpenSwiftUIProject/OpenSwiftUI), [OpenAttributeGraph](https://github.com/OpenSwiftUIProject/OpenAttributeGraph), [OpenRenderBox](https://github.com/OpenSwiftUIProject/OpenRenderBox) (MIT) | fork. AppKit과 Core Animation 위에 그리는 부분을 씀 |
 | Combine, Observation | 상태 변화 알림 | Observation은 Swift에 포함, Combine은 비공개 | 대부분 같음 | [OpenCombine](https://github.com/OpenCombine/OpenCombine) (MIT) | 판 고정과 보완 |
-| CoreData | 앱의 자료 저장 | 비공개 | 일부 | darling-cocotron의 CoreData (MIT) | fork에 포함 |
+| CoreData | 앱의 자료 저장 | 비공개 | 일부 | darling-cocotron의 CoreData (위와 같음) | fork에 포함 |
 | WebKit | 웹 보기 | 공개, 최신 | 원본 | [WebKit](https://github.com/WebKit/WebKit) (LGPL과 BSD) | 판 고정, 화면 연결은 새로 |
 | PDFKit | PDF 보기 | 비공개 | 없음 | PDFium (BSD, API는 다름) | API는 새로 |
 | Carbon | 오래된 앱용 | 헤더만([CarbonHeaders](https://github.com/apple-oss-distributions/CarbonHeaders)) | 없음 | Darling 본체 (GPL-3.0, 구조만 참고) | 첫 범위에서 뺌 |
@@ -85,9 +87,9 @@ flowchart TB
 
 | 층 | 하는 일 | Apple 공개 코드 | 같은 API | 참고할 레포 | 방법 |
 |---|---|---|---|---|---|
-| CoreGraphics | 2D 그림 | 비공개 | 일부 | darling-cocotron의 CoreGraphics와 Onyx2D (MIT), [libs-opal](https://github.com/gnustep/libs-opal) (LGPL) | AppKit fork에 포함 |
-| CoreText | 글자 배치 | 비공개 | 일부 | darling-cocotron의 CoreText (MIT), HarfBuzz, FreeType | AppKit fork에 포함 |
-| Core Animation (QuartzCore) | 레이어와 애니메이션 | 비공개 | 일부 | darling-cocotron의 QuartzCore (MIT), [libs-quartzcore](https://github.com/gnustep/libs-quartzcore) (LGPL) | AppKit fork에 포함, 화면으로 넘기는 부분은 새로 |
+| CoreGraphics | 2D 그림 | 비공개 | 일부 | darling-cocotron의 CoreGraphics와 Onyx2D (위와 같음), [libs-opal](https://github.com/gnustep/libs-opal) (LGPL) | AppKit fork에 포함 |
+| CoreText | 글자 배치 | 비공개 | 일부 | darling-cocotron의 CoreText (위와 같음), HarfBuzz, FreeType | AppKit fork에 포함 |
+| Core Animation (QuartzCore) | 레이어와 애니메이션 | 비공개 | 일부 | darling-cocotron의 QuartzCore (위와 같음), [libs-quartzcore](https://github.com/gnustep/libs-quartzcore) (LGPL) | AppKit fork에 포함, 화면으로 넘기는 부분은 새로 |
 | Metal | GPU | 비공개 | 일부 | [indium](https://github.com/darlinghq/indium)과 그 안의 Iridium (0BSD) | 가져와 보완. DSX에서 시작함 |
 | CoreImage, ImageIO | 사진 효과, 그림 파일 | 비공개 | 일부 | WinObjC의 CoreImage, ImageIO (MIT) | 새로 |
 | Accelerate | 수치 계산, 그림 변환 | 비공개 | 일부 | [OpenBLAS](https://github.com/OpenMathLib/OpenBLAS) (BSD, BLAS 부분만 같음) | BLAS는 가져오고 나머지는 새로 |
