@@ -285,6 +285,17 @@ manifest = false
 licence = "BSD, ISC, MIT"
 role = "the mathematical functions of libsystem_m"
 
+[[source]]
+name = "openssl"
+group = "build"
+url = "https://github.com/openssl/openssl"
+tag = "openssl-3.5.9"
+commit = "45e844fa2a14ec92d146bd8f5778ac130b6625fb"
+manifest = false
+folders = "crypto/sha include"
+licence = "Apache-2.0"
+role = "the digests under libcorecrypto and dyld; a branch with support until 2030"
+
 # Fetched only when it is named, because it is large.
 
 [[source]]
