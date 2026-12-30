@@ -296,6 +296,39 @@ folders = "crypto/sha include"
 licence = "Apache-2.0"
 role = "the digests under libcorecrypto and dyld; a branch with support until 2030"
 
+# What Foundation's repository is made from. The versions are those of the Swift below.
+
+[[source]]
+name = "swift-corelibs-foundation"
+group = "foundation"
+url = "https://github.com/swiftlang/swift-corelibs-foundation"
+tag = "swift-6.3.2-RELEASE"
+commit = "6da8413b9a088eb59badcf0665aa73116db51edf"
+manifest = false
+licence = "Apache-2.0 WITH Swift-exception, BSD"
+role = "CoreFoundation, and the Swift side of Foundation"
+
+[[source]]
+name = "swift-foundation-icu"
+group = "foundation"
+url = "https://github.com/swiftlang/swift-foundation-icu"
+tag = "swift-6.3.2-RELEASE"
+commit = "e29ee41079d35eae68d98a7479864a19f2928d84"
+manifest = false
+folders = "icuSources"
+licence = "Unicode-3.0, Apache-2.0 WITH Swift-exception"
+role = "libicucore: Apple's ICU 74 with its data"
+
+[[source]]
+name = "CF"
+group = "foundation"
+url = "https://github.com/apple-oss-distributions/CF"
+tag = "CF-1153.18"
+commit = "dc54c6bb1c1e5e0b9486c1d26dd5bef110b20bf3"
+manifest = false
+licence = "APSL-2.0"
+role = "the files of CoreFoundation that the source above leaves out, like CFMachPort; the last version Apple published, of 2015"
+
 # Fetched only when it is named, because it is large.
 
 [[source]]
