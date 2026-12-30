@@ -34,16 +34,8 @@ These documents are for every repository of GalapagOS. The others have no copies
 on `preview`, and `release` and `main` are made from `preview` without the planning documents by
 `.github/scripts/release/sync-release.sh`. `main` is the default branch.
 
-**No workflow runs here** (owner, 2026-12-30). There is no `.github/workflows/`, and these are run on
-our own machine:
-
-- the tests, before a pull request: `bash scripts/test.sh`, and `bash scripts/test.sh --online` when a
-  pin changed
-- the release branch, after `preview` moved: `./.github/scripts/release/sync-release.sh --write`, then
-  `git push origin release` and a pull request from `release` into `main`, which the owner merges
-
-The other repositories have workflows. They are started by hand, on GitHub's standard machines, which
-cost nothing for a public repository, and use no larger machine and no secret.
+After `preview` moved, `.github/workflows/release-sync.yml` runs that script and opens the pull request
+from `release` into `main`, which the owner merges.
 
 **Every other repository of GalapagOS** has only `main` and `develop` (owner, 2026-12-30). Work happens
 on `develop`, and `main` gets it through a pull request. They have no `preview`, no `release` and no
@@ -52,6 +44,17 @@ release script.
 A repository that is a fork has one more, `sync`: the upstream branch as it is, with none of our
 commits. Upstream's changes come in there and go from there into `develop` through a pull request.
 None of upstream's other branches is kept.
+
+## Where a test runs
+
+For every repository of GalapagOS (owner, 2026-12-30):
+
+- What our own machine can run is run there: the tests before a pull request, and a build for Linux on
+  x86_64.
+- A workflow is for what our own machine cannot run, such as another processor or another system, and
+  is started by hand for that. It uses GitHub's standard machines, which cost nothing for a public
+  repository, and no larger one. `release-sync.yml` here is the one that starts by itself.
+- A workflow needs no secret: whoever copies the repository can run it.
 
 ## Where a rule names a folder of DSA or DSX
 

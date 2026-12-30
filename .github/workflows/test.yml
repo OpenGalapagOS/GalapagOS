@@ -1,0 +1,33 @@
+# The scripts of this repository, and its pins against the sources as they are published. Started by
+# hand; nothing starts it on a push.
+name: Test
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  # A run in progress always finishes, and only the newest waiting run stays.
+  group: test-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  scripts:
+    name: Test the scripts and the pins
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: false
+
+      - name: Fetch the sources
+        run: uv run --no-project python scripts/sources.py fetch
+
+      - name: Run the tests
+        run: bash scripts/test.sh --online

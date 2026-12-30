@@ -12,8 +12,8 @@
 # Taken from thisisthepy/desktop-subsystem-for-everything (Apache-2.0), whose branches these are
 # like.
 #
-# The default target is `release`, not `main`: `main` only moves through a pull request from
-# `release`. No workflow starts this script: it is run by hand after `preview` moved (AGENTS.md).
+# The default target is `release`, not `main`: `main` only moves through a pull request, which
+# .github/workflows/release-sync.yml opens from `release`.
 #
 #   --write            actually update the target branch. Without it, this is
 #                      a dry run that only prints what it would do.
@@ -50,7 +50,7 @@
 # added as an extra parent, as `git merge -s ours main` would record it: main's
 # history is kept, its tree is not used, and release keeps preview's filtered
 # tree. A release whose tree is current but which lacks main is not "up to
-# date"; it still gets a new commit.
+# date"; it still gets a new commit. In CI, fetch-depth: 0 provides origin/main.
 #
 # That makes the guarantees easy to state:
 #
@@ -100,7 +100,7 @@ git rev-parse --verify -q "refs/heads/$source_branch" >/dev/null \
 source_commit="$(git rev-parse "refs/heads/$source_branch")"
 
 target_commit=""
-# A fresh clone has the remote-tracking ref but no local
+# A fresh clone, and every CI checkout, has the remote-tracking ref but no local
 # branch. Starting from nothing there would build a commit with no link to what is
 # already published, and the push is then rejected as a non fast-forward.
 if ! git rev-parse --verify -q "refs/heads/$target_branch" >/dev/null \
