@@ -25,28 +25,99 @@ GalapagOS의 로드맵이다. 앞으로 할 일과 아직 정하지 않은 것�
 
 DSX의 작업 계획 G2~G10을 그대로 따른다. 단계 번호는 DSX의 `PROJECT.md`의 것이다. G1(XNU를 호스트 프로그램으로 켜기)과 G11(macOS 호스트)은 DSX의 일이다.
 
-| 단계 | 할 일 | 레포 | 요구사항 | 상태 또는 기다리는 것 |
-|---|---|---|---|---|
-| G2 | 바탕을 Apple의 SDK 없이 짓는다 | GalapagOS, Libsystem | O-FR-3, O-FR-6, O-FR-7 | 진행 중. Libsystem 레포에서 x86_64용이 끝까지 지어진다(RESEARCH R5). 남은 것은 Swift 런타임, 해시, ARM용이다 |
-| G3 | Metal | Indium | O-FR-15 | DSX의 `subsystems/dsg/metal`에 첫 부분이 있다 |
-| G4 | 첫 프로그램을 XNU 위에서 돌리기, launchd | launchd, GalapagOS(이미지) | O-FR-4, O-FR-8 | G2와 DSX의 G1 |
-| G5 | CoreFoundation, Foundation, Combine | Foundation | O-FR-10 | G2(Swift 런타임 포함) |
-| G6 | CoreGraphics, CoreText, Core Animation, WindowServer | AppKit, WindowServer, CoreServices(IOKit) | O-FR-11 | G3, G5 |
-| G7 | AppKit과 macOS 앱의 창 | AppKit, CoreServices, Foundation(CFNetwork), CoreImage(ImageIO), AVFoundation(CoreAudio, AudioToolbox) | O-FR-9, O-FR-11, O-FR-12 | G6, Q1 |
-| G8 | UIKit, SwiftUI, iOS 앱 | UIKit, OpenSwiftUI | O-FR-13, O-FR-14 | G7, Q2 |
-| G9 | x86 호스트에서 ARM 코드 번역 | Q5 | O-FR-14 | G4 |
-| G10 | 소리와 영상 | AVFoundation | O-FR-16 | G5. 앱이 요구하는 것부터 |
-| 마지막 | 데스크톱 환경 | Desktop | O-FR-17 | G7 |
+| 단계 | 할 일 | 레포 | 요구사항 | 기다리는 것 | 상태 |
+|---|---|---|---|---|---|
+| G2 | 바탕을 Apple의 SDK 없이 짓는다 | Libsystem, GalapagOS | O-FR-3, O-FR-6, O-FR-7 | 없음 | 진행 중 |
+| G3 | Metal | Indium | O-FR-15 | 없음 | DSX의 `subsystems/dsg/metal`에 첫 부분이 있다 |
+| G4 | 첫 프로그램을 XNU 위에서 돌리기, launchd | launchd, GalapagOS(이미지) | O-FR-4, O-FR-8 | G2. 실행은 DSX의 G1 | 시작하지 않았다 |
+| G5 | CoreFoundation, Foundation, Combine | Foundation | O-FR-10 | G2(Swift 런타임 포함) | 시작하지 않았다 |
+| G6 | CoreGraphics, CoreText, Core Animation, WindowServer | AppKit, WindowServer, CoreServices(IOKit) | O-FR-11 | G3, G5 | 시작하지 않았다 |
+| G7 | AppKit과 macOS 앱의 창 | AppKit, CoreServices, Foundation(CFNetwork), CoreImage(ImageIO), AVFoundation(AppKit이 쓰는 소리) | O-FR-9, O-FR-11, O-FR-12 | G6, Q1 | 시작하지 않았다 |
+| G8 | UIKit, SwiftUI, iOS 앱 | UIKit, OpenSwiftUI | O-FR-13, O-FR-14 | G7, Q2 | 시작하지 않았다 |
+| G9 | x86 호스트에서 ARM 코드 번역 | Q5 | O-FR-14 | G4, Q5 | 시작하지 않았다 |
+| G10 | 소리와 영상 | AVFoundation | O-FR-16 | G5 | 앱이 요구하는 것부터 |
+| 마지막 | 데스크톱 환경 | Desktop | O-FR-17 | G7 | 시작하지 않았다 |
 
-### 지금 할 일
+### 순서를 정한 까닭
 
-| 작업 | 요구사항 | 상태 |
+1. **커널을 기다리지 않는 일을 앞에 둔다.** DSX의 커널은 첫 프로그램을 불러오려는 데까지 가고 프로그램의 코드는 아직 돌리지 못한다(DSX `PROJECT.md` G1). 그래서 G2~G5에서 커널 없이 짓고 시험할 수 있는 것을 먼저 끝낸다. 커널이 되는 날에는 이미지를 올려 보기만 하면 되게 한다.
+2. **소유자가 정할 것은 앞 단계를 막지 않는다.** Q1(첫 앱 다섯)은 G7부터, Q2(UIKit의 출발점)는 G8부터 필요하다. Q3(블록 런타임)은 배포하기 전까지, Q4(CFNetwork)는 G7까지, Q5(ARM 번역)는 G9까지 정하면 된다.
+3. **두 프로세서를 함께 간다.** 바탕부터 x86_64와 arm64를 같은 변경에서 짓는다. 나중에 한꺼번에 옮기면 고칠 자리를 다시 찾아야 한다.
+
+### 시험의 층
+
+지금 할 수 있는 것과 없는 것이다. 단계마다의 표에 있는 `T`가 이 번호다.
+
+| 층 | 하는 일 | 지금 |
 |---|---|---|
-| `systems/`의 층을 채운다. 첫 폴더는 Libsystem 레포를 불러 짓는 `systems/base/Libsystem/`이다. 자리는 ARCHITECTURE §6에 있다 | O-FR-4, O-FR-6 | 할 수 있다 |
-| 해시와 대칭 암호를 공개된 암호 라이브러리로 만든다. 어느 라이브러리를 쓸지 먼저 고른다 | O-FR-7 | ARM용 바탕이 이것을 기다린다 |
-| 바탕을 ARM(arm64)용으로 짓는다 | O-FR-6 | 해시가 먼저다 |
-| Swift 런타임을 짓는다 | O-FR-6 | 시작하지 않았다 |
-| AppKit의 fork에서 뺀 GPL-3.0 파일을 새로 쓴다. 이것이 끝나야 AppKit이 지어진다 | O-FR-11, O-NFR-1 | 순서는 Q1의 앱이 정한다 |
+| T1 | 짓고 파일을 검사한다. 종류, 이름, 풀리지 않은 기호, 서명 | 된다. Libsystem의 `build.py check` |
+| T2 | 우리가 쓴 코드를 Linux용으로 지어 함수마다 시험한다. arm64는 QEMU의 사용자 모드로 돌린다 | 된다 |
+| T3 | 지은 Mach-O를 Linux의 프로세스 하나에 올려 함수를 부른다. 커널에 묻는 것은 시험이 정한 답만 받고, 정하지 않은 물음은 이름을 말하고 실패한다. 앱을 돌리는 길이 아니고 배포하지 않는다(INTENT C2) | 없다. G2.3이 만든다 |
+| T4 | DSG의 커널 위에서 돌린다. 프로세스, Mach 메시지, 서비스, 이미지 | 안 된다. DSX의 G1이 프로그램을 돌려야 한다 |
+| T5 | 실제 PC에 설치해 손으로 본다. 창, 글자 입력, 소리(SPEC §6) | 안 된다. T4와 G7 뒤 |
+
+T4가 될 때까지 T4가 필요한 항목은 "끝"이라고 적지 않고 "T3까지"라고 적는다.
+
+### G2 바탕
+
+| ID | 할 일 | 레포 | 기다리는 것 | 시험 | 끝난 것으로 보는 때 | 상태 |
+|---|---|---|---|---|---|---|
+| G2.0 | x86_64용으로 끝까지 짓는다 | Libsystem | 없음 | T1 | 모든 파일이 지어지고 풀리지 않은 기호가 없다 | T1까지(RESEARCH R5) |
+| G2.1 | 해시 SHA-1과 SHA-2를 공개된 암호 라이브러리로 만든다. ARM에서는 모든 프로그램이 시작할 때 부른다 | GalapagOS(판), Libsystem | 없음 | T1, T2 | dyld와 `libcorecrypto`가 부르는 해시가 공개된 시험값과 같고, 프로그램을 끝내던 대역이 없다 | 지금 |
+| G2.2 | arm64용으로 짓는다 | Libsystem | G2.1 | T1, T2 | G2.0과 같은 것이 arm64에서 된다. 명령 하나가 두 프로세서를 모두 짓는다 | 다음 |
+| G2.3 | T3의 시험대를 만든다. Mach-O를 올리고, 주소를 맞추고, 없는 함수를 시험의 것으로 잇는다 | Libsystem | G2.0. arm64는 G2.2 | T3 | 지은 라이브러리의 문자열, 메모리, 정렬, 해시, 수학, Objective-C의 함수가 두 프로세서에서 맞는 답을 낸다 | |
+| G2.4 | `CommonCrypto`를 짓는다. 대칭 암호, HMAC, 열쇠 만들기와, 프로세서의 암호 명령 쓰기 | Libsystem | G2.1 | T1, T2, T3 | O-FR-7의 수용 기준. libSystem의 구성원에 `libcommonCrypto`가 든다 | |
+| G2.5 | 라이선스가 분명한 블록 런타임과 libclosure의 ABI를 견준다 | Libsystem | 없음 | T3 | 다른 점의 목록이 RESEARCH에 있고 Q3에 답할 수 있다 | |
+| G2.6 | Swift 런타임과 표준 라이브러리를 짓는다 | Libsystem | G2.2 | T1, T3 | `libswiftCore`와 Concurrency, Observation이 두 프로세서에서 지어지고 풀리지 않은 기호가 없다 | Linux용 Swift 도구가 필요하다. 우리 기계에서는 `download.swift.org`가 막혀 있어 GitHub의 기계에서 짓는다 |
+| G2.7 | 이 레포가 Libsystem을 불러 짓는다(`systems/base/Libsystem/`). 부품 레포의 commit을 `versions.toml`에 고정하는 첫 자리다 | GalapagOS | G2.2 | T1 | 명령 하나로 고정한 판의 바탕이 이미지의 자리에 놓인다. DSX가 그것을 받아 쓸 수 있다 | |
+
+arm64로 짓고 arm64e(포인터 서명)로는 짓지 않는다. 다른 회사의 앱은 arm64용 코드를 담고 나온다 [추론]. Apple의 계층을 끼우는 데 arm64e가 필요한지는 DSX의 Q44와 함께 본다.
+
+### G4 첫 프로그램과 launchd
+
+| ID | 할 일 | 레포 | 기다리는 것 | 시험 | 끝난 것으로 보는 때 | 상태 |
+|---|---|---|---|---|---|---|
+| G4.1 | libxpc의 자료형. 사전, 배열, 문자열, 숫자, 자료와 복사, 비교, 설명, 바이트로 적고 읽기 | launchd, Libsystem(대역 바꾸기) | G2.0 | T1, T2, T3 | 공개된 API의 자료형 함수가 모두 있고, 적은 것을 읽으면 처음과 같다. 깨진 바이트는 거절한다 | |
+| G4.2 | libxpc의 연결. Mach 메시지와 libdispatch 위에서 묻고 답한다 | launchd | G4.1 | T3(두 끝을 한 프로세스에서), T4 | 서비스와 앱이 메시지를 주고받고, 한쪽이 끝나면 다른 쪽이 안다 | |
+| G4.3 | launchd. `launchd.plist`를 읽고, 서비스의 상태를 맡고, 켜고, 끝나면 다시 켠다. 옛 판에서 시작할지 새로 쓸지를 먼저 견준다 | launchd | G4.1 | T2(읽기와 상태), T4(켜기) | O-FR-8의 수용 기준 | |
+| G4.4 | 가장 작은 이미지. dyld, libSystem, launchd, 첫 프로그램 | GalapagOS(`systems/image/`) | G2.7, G4.3 | T1, T4 | O-FR-4의 수용 기준. DSG에서 첫 프로그램이 글을 쓰고 끝난다 | DSX의 G1을 기다린다 |
+| G4.5 | 알림(`notifyd`)과 기록, 그다음 설정(`cfprefsd`), 붙여넣기(`pboard`), 글꼴 서비스 | launchd, Libsystem(대역 바꾸기) | G4.2 | T2, T3, T4 | libSystem의 대역이 하나씩 진짜로 바뀐다 | |
+
+### G5 Foundation
+
+| ID | 할 일 | 레포 | 기다리는 것 | 시험 | 끝난 것으로 보는 때 | 상태 |
+|---|---|---|---|---|---|---|
+| G5.1 | CoreFoundation을 swift-corelibs-foundation의 C 소스로 두 프로세서에 맞게 짓는다 | GalapagOS(판), Foundation | G2.2 | T1, T3 | `CoreFoundation.framework`가 지어지고, 문자열, 컬렉션, 날짜, 속성 목록의 함수가 맞는 답을 낸다 | |
+| G5.2 | CoreFoundation의 자료형이 Objective-C의 객체로도 쓰이게 한다(toll-free bridging) | Foundation | G5.1 | T3 | `CFString`에 `NSString`의 메서드를 보내고 그 반대도 된다. 상수 문자열도 같다 | |
+| G5.3 | Foundation의 Objective-C 쪽을 새로 쓴다. 값과 컬렉션, 파일, 실행 고리, 직렬화의 차례다 | Foundation | G5.2 | T1, T3, T4 | O-FR-10의 수용 기준 가운데 Objective-C | |
+| G5.4 | Foundation의 Swift 쪽과 Combine | Foundation | G5.3, G2.6 | T1, T3, T4 | O-FR-10의 수용 기준 가운데 Swift | |
+
+### G3과 G6 그리기와 창
+
+| ID | 할 일 | 레포 | 기다리는 것 | 시험 | 끝난 것으로 보는 때 | 상태 |
+|---|---|---|---|---|---|---|
+| G3.1 | DSX의 `subsystems/dsg/metal`에 있는 것과 우리 Indium의 차이를 줄이고, 한 곳에서 짓는다 | Indium, DSX(PR) | 없음 | T1, 호스트의 소프트웨어 Vulkan | 첫 장면이 Indium 레포의 것으로 그려진다 | |
+| G6.1 | CoreGraphics가 메모리의 그림에 그린다. 원본에서 뺀 GPL-3.0 파일 가운데 여기에 필요한 것을 새로 쓴다 | AppKit | G5.2 | T1, T3(그린 그림을 정해 둔 그림과 견줌) | 선, 면, 그림, 자르기, 겹치기가 맞게 그려진다. 창이 없어도 된다 | |
+| G6.2 | CoreText가 FreeType과 HarfBuzz로 글자를 놓는다. 한글을 처음부터 시험한다 | AppKit | G6.1 | T3 | 한글, 라틴 글자, 섞어 쓴 줄이 정해 둔 자리와 모양으로 나온다 | |
+| G6.3 | IOSurface와 SkyLight의 약속을 정한다. 앱, WindowServer, DSX 사이에 오가는 것의 목록이다 | WindowServer, DSX(함께) | 없음 | T2 | 약속이 문서와 생성된 코드로 있고, 양쪽의 시험값이 같다 | |
+| G6.4 | WindowServer. 창의 목록, 자리, 순서, 그림을 넘기기 | WindowServer | G6.3, G4.2 | T3, T4, T5 | 시험 프로그램의 창 하나가 호스트의 창 하나로 보인다 | |
+| G6.5 | QuartzCore의 레이어를 `CARenderer`로 그려 IOSurface에 담는다. 속도와 애니메이션이 되는지 먼저 잰다 | AppKit | G6.1, G6.3, G3.1 | T3, T5 | 레이어의 그림과 움직임이 맞고, 잰 값이 RESEARCH에 있다 | |
+
+### 그 뒤
+
+G7부터는 차례가 가까워질 때 위와 같은 표로 나눈다. 지금 정해진 것만 적는다.
+
+- **G7:** Q1의 앱마다 쓰는 기호와 클래스의 목록을 먼저 뽑는다(O-FR-1). AppKit의 원본에서 뺀 파일을 그 목록의 순서로 새로 쓴다. 목록이 없는 동안은 창, 버튼, 글 상자, 메뉴처럼 어느 앱에나 있는 것부터 한다.
+- **G8:** OpenSwiftUI가 AppKit과 Core Animation 위에 그리는 부분이 먼저고 UIKit이 다음이다. UIKit은 Q2에 답한 뒤에 시작한다.
+- **G9:** Q5에 답한 뒤에 한다. arm64용 바탕(G2.2)은 이것을 기다리지 않는다.
+- **G10:** AppKit이 쓰는 소리(CoreAudio, AudioToolbox의 일부)만 G7에 앞당긴다.
+
+### 일하는 방법
+
+- 한 항목은 `develop`에서 딴 브랜치 하나 이상으로 하고, 시험을 함께 넣어 PR로 `develop`에 합친다.
+- 항목이 끝나거나 막히면 그 변경에서 위의 상태를 고친다.
+- 다른 레포의 판이 바뀌면 이 레포의 `systems/versions.toml`을 먼저 고친다.
+- 새로 가져오는 소스는 파일마다 라이선스를 확인하고 RESEARCH에 적는다(O-NFR-1).
 
 ## 열린 질문
 
