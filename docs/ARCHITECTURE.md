@@ -192,4 +192,4 @@ systems/image/               이미지 만들기와 함께 도는 시험
 
 앱은 `apps/<이름>/`에 둔다. 바탕화면, 앱 막대, 홈 화면처럼 시스템의 화면인 것은 앱이 아니라 `systems/desktop/`이다.
 
-나머지는 `scripts/`(판을 받고 확인하는 도구. 시험은 `scripts/tests/`에 있고 `scripts/test.sh`가 모두 돌린다), `docs/`(기획 문서. `docs/locales/`의 README 번역만 `main`에도 있다), `.github/`(브랜치를 옮기는 스크립트와 작업, README의 그림)다.
+나머지는 `scripts/`(판을 받고 확인하는 도구. 시험은 `scripts/tests/`에 있고 `scripts/test.sh`가 모두 돌린다), `docs/`(기획 문서. `docs/locales/`의 README 번역만 `main`에도 있다), `.github/`(브랜치를 옮기는 스크립트와 README의 그림. GitHub에서 도는 작업은 두지 않는다)다.

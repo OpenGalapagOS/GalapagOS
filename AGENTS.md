@@ -34,6 +34,17 @@ These documents are for every repository of GalapagOS. The others have no copies
 on `preview`, and `release` and `main` are made from `preview` without the planning documents by
 `.github/scripts/release/sync-release.sh`. `main` is the default branch.
 
+**No workflow runs here** (owner, 2026-12-30): the repository is private, and GitHub's machines cost
+money for private ones. So there is no `.github/workflows/`, and these are run on our own machine:
+
+- the tests, before a pull request: `bash scripts/test.sh`, and `bash scripts/test.sh --online` when a
+  pin changed
+- the release branch, after `preview` moved: `./.github/scripts/release/sync-release.sh --write`, then
+  `git push origin release` and a pull request from `release` into `main`, which the owner merges
+
+The other repositories are public, where GitHub's standard machines cost nothing. Their workflows are
+started by hand, and use no larger machine and no secret.
+
 **Every other repository of GalapagOS** has only `main` and `develop` (owner, 2026-12-30). Work happens
 on `develop`, and `main` gets it through a pull request. They have no `preview`, no `release` and no
 release script.
