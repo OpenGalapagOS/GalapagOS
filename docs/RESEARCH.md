@@ -234,3 +234,28 @@ GitHub에서 도는 작업(`test-dsg-userland.yml`)의 실행 기록은 2026-12-
 이름: 여덟 레포의 이름은 Apple의 상표 목록에 없다(2026-12-29에 받은 사본). `Foundation`은 `FoundationDB`의 일부로만, `WebKit`은 그대로 있다.
 
 결정: ARCHITECTURE §4. 설계의 레포 목록은 그대로 두고, CFNetwork는 CoreServices에서 Foundation으로, PDFKit은 CoreImage에서 AppKit으로 옮겼다.
+
+## R8. 암호 라이브러리 고르기 (2026-12-30)
+
+질문: corecrypto 자리에 무엇을 놓는가(O-FR-7). dyld와 libmalloc이 부르는 해시가 먼저고, 그다음이 `CommonCrypto`의 대칭 암호다.
+
+방법: `CommonCrypto`(고정한 판)의 `include/CommonCryptor.h`가 앱에 약속하는 알고리즘을 적고, 후보의 파일 목록과 비교했다. 쓸 파일은 머리말을 읽었다.
+
+`CommonCrypto`가 약속하는 암호는 AES, DES, 3DES, CAST, RC4, RC2, Blowfish다. 오래된 것도 이미 빌드된 앱이 부르므로 빼지 못한다(INTENT C1).
+
+| 후보 | 라이선스 | 위의 암호 | 결론 |
+|---|---|---|---|
+| OpenSSL 3.5 | Apache-2.0 | `crypto/`에 모두 있다. MD2, MD4, RIPEMD도 있다 | 고른다 |
+| BoringSSL | Apache-2.0 | 있다. CAST와 Blowfish는 `decrepit/`에 있다 | 판에 번호를 붙여 내지 않으므로 태그로 고정할 것이 없다 |
+| TF-PSA-Crypto(Mbed TLS) | Apache-2.0 또는 GPL-2.0 | DES, CAST, RC4, RC2, Blowfish의 파일이 없다 | 모자란다 |
+| BearSSL | MIT | 확인하지 않았다 | 이 컴퓨터에서 `www.bearssl.org`가 막혀 있다. DSX는 커널에 쓴다 |
+
+OpenSSL 3.5는 오래 지원하는 판이다. 지원은 2030년까지다.
+
+쓰는 방법:
+
+- **필요한 파일만 짓는다.** 해시에는 `crypto/sha`의 세 파일이면 된다. `libcrypto` 전체를 싣지 않는다. dyld는 libSystem 없이 돌므로 다른 것에 기대는 코드를 넣을 수 없다.
+- **OpenSSL의 이름을 밖에 내보이지 않는다.** 자기 OpenSSL을 싣고 오는 앱이 많다.
+- **C 코드로 시작한다.** 지금 부르는 곳은 프로그램이 시작할 때의 작은 자료와 코드 서명뿐이다. 프로세서의 해시와 암호 명령을 쓰는 코드(`crypto/sha/asm` 등)는 큰 자료를 다루는 `CommonCrypto`를 지을 때 넣는다(PROJECT G2.4).
+
+확인: `crypto/sha`의 세 파일과 그것이 부르는 헤더 아홉에 모두 Apache-2.0 머리말이 있다.
