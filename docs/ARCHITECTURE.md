@@ -220,12 +220,12 @@ systems/image/               계층마다의 패키지와 이미지 만들기, �
 | 계층 | 들어가는 것 | 레포 | `systems/` | 다른 계층에 내보이는 것 |
 |---|---|---|---|---|
 | Foundation | CoreFoundation, Foundation, Combine, CFNetwork, CoreData, 설정(`cfprefsd`) | Foundation. CoreData는 AppKit, `cfprefsd`는 launchd 레포에서 | `frameworks` | CF와 Foundation의 공개 API, 상수 문자열의 클래스 |
-| 그리기 | CoreGraphics, CoreText, QuartzCore, Metal, CoreImage, ImageIO | AppKit(앞의 셋), Indium, CoreImage | `graphics`, `frameworks` | 그림, 글자, 레이어, GPU의 공개 API |
-| AppKit과 창 | AppKit, CoreAutoLayout, PDFKit, WindowServer, SkyLight | AppKit, WindowServer | `frameworks`, `graphics` | AppKit의 공개 API. 데스크톱에 주는 창의 약속(§5) |
+| 그리기 | CoreGraphics, CoreText, QuartzCore, ColorSync, Metal, CoreImage, ImageIO | AppKit(앞의 넷), Indium, CoreImage | `graphics`, `frameworks` | 그림, 글자, 레이어, GPU의 공개 API |
+| AppKit과 창 | AppKit, CoreAutoLayout, PDFKit, WindowServer, SkyLight | AppKit, WindowServer | `frameworks`, `graphics` | AppKit의 공개 API. 우리 UIKit과 데스크톱에만 주는 SkyLight와 창의 약속(§5) |
 | UIKit | UIKit, iOS 앱의 시작 | UIKit | `frameworks` | UIKit의 공개 API |
 | SwiftUI | SwiftUI, AttributeGraph | OpenSwiftUI | `frameworks` | SwiftUI의 공개 API |
 | 소리와 영상 | CoreAudio, AudioToolbox, CoreMedia, CoreVideo, VideoToolbox, AVFoundation | AVFoundation | `media` | 저마다의 공개 API |
-| 시스템 서비스 | LaunchServices, Security, SystemConfiguration, IOKit의 앱 쪽과 그 서비스, `pboard`, 글꼴 서비스 | CoreServices, launchd | `services` | 저마다의 공개 API |
+| 시스템 서비스 | LaunchServices, UniformTypeIdentifiers, Security, SystemConfiguration, mDNSResponder, IOKit의 앱 쪽과 그 서비스, `pboard`, 글꼴 서비스 | CoreServices, launchd | `services` | 저마다의 공개 API |
 | 웹 | WebKit | 없음. 판을 고정하고 화면 연결만 새로 쓴다 | `frameworks` | WebKit의 공개 API |
 | 데스크톱 | 앱 런처, 앱 막대, 메뉴 막대, 파일 관리자, 설정 | Desktop | `desktop`, `apps/` | 없음 |
 | 스토어 | App Store | 없음. 우리 것은 만들지 않는다(INTENT D1) | 없음 | 없음 |
@@ -234,13 +234,13 @@ Accelerate와 IOSurface는 어느 계층에도 기대지 않는 공개 API이므
 
 ### 함께 바뀌는 것
 
-우리 것이 공개 API만 부르면 아래 계층은 어느 쪽이든 된다. 반대로 Apple의 것은 다른 계층의 비공개 이름을 부르므로 그 계층도 Apple의 것이어야 한다(DSX R34의 4). 그래서 "이 계층을 Apple의 것으로 하면 저 계층도"가 한쪽으로만 정해진다.
+우리 것이 공개 API만 부르면 아래 계층은 어느 쪽이든 된다. 예외는 SkyLight를 부르는 UIKit과 데스크톱, 그리고 그리기의 창 함수다(아래). 반대로 Apple의 것은 다른 계층의 비공개 이름을 부르므로 그 계층도 Apple의 것이어야 한다(DSX R34의 4). 그래서 "이 계층을 Apple의 것으로 하면 저 계층도"는 이 예외 말고는 한쪽으로만 정해진다.
 
 처음의 묶음은 추정이고, DSX가 Apple의 파일을 사용자의 컴퓨터에서 읽어 확인한다.
 
 | Apple의 것으로 고른 계층 | 함께 Apple의 것이 되는 계층 |
 |---|---|
-| 그리기 | Foundation, 시스템 서비스 |
+| 그리기 | Foundation, 시스템 서비스. 창도 함께일 수 있다(아래) |
 | AppKit과 창 | 그리기와 그것이 데려오는 것 |
 | UIKit | AppKit과 그것이 데려오는 것 |
 | SwiftUI | AppKit, UIKit과 그것이 데려오는 것 |
@@ -249,6 +249,10 @@ Accelerate와 IOSurface는 어느 계층에도 기대지 않는 공개 API이므
 **WindowServer가 AppKit과 한 계층인 까닭:** 창을 만드는 공개 API는 AppKit뿐이고, 그 아래의 SkyLight는 공개되지 않았다. 그래서 AppKit과 WindowServer 사이에는 공개된 경계가 없다.
 
 **그리기와 창의 경계(제안):** AppKit이 QuartzCore의 공개 클래스 `CARenderer`로 레이어를 텍스처에 그리고, 그것을 WindowServer에 넘긴다. 그러면 그리기 계층이 어느 쪽이든 우리 AppKit이 돈다. 이 길로 속도와 애니메이션이 되는지는 G6에서 먼저 시험한다. 안 되면 두 계층을 묶는다.
+
+**그리기와 창은 끝내 한 묶음일 수 있다.** CoreGraphics에는 창, 화면, 이벤트를 다루는 공개 함수(`CGWindowList*`, `CGDisplay*`, `CGEvent*`)가 있고, 우리 것은 그 일을 SkyLight에 맡긴다(§4). Apple의 CoreGraphics도 Apple의 SkyLight를 부를 것이다 [추론]. 그러면 한쪽만 Apple의 것일 때 이 함수들이 답하지 못한다. 패키지는 둘로 두되, 이 함수를 창 계층의 라이브러리로 옮길 수 있는지 확인할 때까지 둘은 함께 바꾼다(PROJECT Q8).
+
+**UIKit:** 우리 UIKit은 AppKit이 아니라 SkyLight로 창을 만든다. SkyLight는 공개되지 않았으므로, AppKit과 창이 Apple의 것이면 우리 UIKit은 돌지 않는다. 그때는 UIKit도 함께 바꾼다.
 
 **데스크톱:** §5의 세 약속은 우리가 정한 것이다. AppKit과 창이 Apple의 것이면 우리 데스크톱은 창의 목록을 얻는 다른 길이 있어야 한다.
 
