@@ -281,3 +281,6 @@ GPL이 붙은 파일은 셋 가운데 어디에도 없다. ICU의 LICENSE에는 
 - **`NSString`을 CoreFoundation에 두었다.** 이미 지어진 앱은 이 이름을 Foundation에서 찾는다. Foundation이 CoreFoundation의 이름을 넘겨주면(re-export) 어느 쪽에서 찾아도 나온다. 그 앱으로 확인하지는 않았다 [추론].
 - **블록도 객체다.** libclosure는 클래스의 자리만 비워 두고, CoreFoundation이 시작할 때 그 자리에 클래스를 만든다. 이것이 없으면 블록이 붙잡은 객체가 유지되지 않는다.
 - **약한 참조:** 값이 사라질 때 libobjc에 알려야 한다(`objc_destructInstance`). 공개된 소스에는 그 자리가 없어 넣었다.
+- **스레드마다의 자료가 pthread의 것을 덮어쓰고 있었다.** 공개된 소스는 macOS에서 그 열쇠를 처음 물은 뒤에 만든다. 첫 물음은 열쇠 0, 곧 스레드 자신으로 간다. CoreFoundation이 시작할 때 만들게 고쳤다. 값만 부르는 시험에서는 드러나지 않았고, 로캘로 문자열을 견줄 때 드러났다.
+- **바뀌는 것과 바뀌지 않는 것은 클래스가 달라야 한다.** CoreFoundation이 만든 배열은 어느 쪽이든 클래스가 하나다. 앱은 `isKindOfClass:[NSMutableArray class]`로 묻기도 하므로, `alloc`으로 만든 것에는 따로 클래스를 두었다.
+- **Apple의 컴파일러는 상수인 `@7`과 `@[ ]`를 프로그램에 그대로 적는다**(macOS 11부터). 그 클래스 다섯의 모양은 Apple의 LLVM 가지에 공개되어 있다고 알고 있으나, 여기서 다시 찾아보지는 않았다 [기억].
