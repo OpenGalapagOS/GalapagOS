@@ -216,3 +216,28 @@ OpenSSL 3.5는 오래 지원하는 판이다. 지원은 2030년까지다.
 - **C 코드로 시작한다.** 지금 부르는 곳은 프로그램이 시작할 때의 작은 자료와 코드 서명뿐이다. 프로세서의 해시와 암호 명령을 쓰는 코드(`crypto/sha/asm` 등)는 큰 자료를 다루는 `CommonCrypto`를 지을 때 넣는다(PROJECT G2.4).
 
 확인: `crypto/sha`의 세 파일과 그것이 부르는 헤더 아홉에 모두 Apache-2.0 머리말이 있다.
+
+## R9. 지은 바탕을 처음 불러 보았다 (2026-12-30)
+
+질문: 지은 파일의 코드가 실제로 맞는 답을 내는가. T4(DSG의 커널)를 기다리지 않고 어디까지 볼 수 있는가.
+
+방법: Libsystem의 `tests/built/`. 지은 라이브러리를 Linux의 프로세스 하나에 올려, dyld가 하듯 주소를 맞추고 이름을 잇는다. 커널에 묻는 명령은 멈추는 명령으로 바꾸고, 시험이 정한 답을 준다. arm64는 QEMU로 돌린다. 시험 프로그램도 macOS용으로 지어 부르므로 가변 인자와 `long double`까지 앱과 같은 약속으로 부른다.
+
+결과: 두 프로세서 모두 `libSystem_initializer`와 `_objc_init`이 끝까지 돌고, 문자열, 메모리, 정렬, 숫자, 힙, 수학, 해시, Objective-C, C++의 시험이 통과한다. 걸리는 시간은 3초쯤이다.
+
+파일을 검사하는 것(T1)으로는 보이지 않던 결함 넷을 찾아 고쳤다(Libsystem PR #9).
+
+| 결함 | 고치지 않았으면 |
+|---|---|
+| lld 20은 다시 내보내는 라이브러리를 목록에 두 번 적고 번호는 한 번만 센다. dyld는 둘 다 센다 | libSystem이 이름을 엉뚱한 라이브러리에서 찾아 어떤 프로그램도 시작하지 못한다 |
+| openlibm이 `double`을 묻는 함수의 이름이 macOS에서는 `long double`의 것이다(x86_64) | `fma()` 등이 틀린 값을 낸다 |
+| `libobjc-trampolines.dylib`를 짓지 않았다 | 블록을 메서드로 쓰는 프로그램이 죽는다 |
+| `complex.h`가 arm64를 모른다 | arm64에서 복소수를 쓰는 코드가 지어지지 않는다 |
+
+시작할 때 커널에 묻는 것은 많지 않다. DSG의 커널이 답해야 하는 것이다. [관찰, `hello`보다 작은 시험 하나에서]
+
+- **Mach trap:** `mach_vm_allocate`(10), `mach_vm_deallocate`(12), `mach_vm_map`(15), `mach_port_deallocate`(18), `mach_port_construct`(24), `mach_reply_port`(26), `task_self`(28), `host_self`(29), `mach_msg2`(47). arm64는 `mach_absolute_time`(3)과 `mach_timebase_info`(89)도 부른다.
+- **메시지:** `host_info`(200), `host_get_clock_service`(206), `semaphore_create`(3418), `mach_vm_map`(4811), `task_restartable_ranges_register`(8000)와 `_synchronize`(8001). arm64는 `mach_vm_deferred_reclamation_buffer_allocate`(4822)도 보낸다.
+- **시스템 콜:** `getpid`, `ioctl`, `mprotect`, `csops`, `issetugid`, `bsdthread_register`, `getentropy`.
+- **지켜야 하는 약속:** `madvise(MADV_ZERO)`는 정말로 0으로 채워야 한다. 그러지 않으면 `calloc()`이 지저분한 메모리를 준다. arm64의 libmalloc은 16 GiB와 63 GiB 사이에 24 GiB를 한 번에 예약하고, 예약하지 못하면 프로그램을 끝낸다. 메모리는 낮은 주소부터 주어야 한다. libmalloc이 주소의 일부를 32비트에 담는다.
+- 블록을 Objective-C의 객체로 다루는 것은 CoreFoundation이 블록에 클래스를 준 뒤에만 된다. Foundation 없이 그러면 macOS에서도 죽는다 [추론]. G5.1과 G5.2가 맡는다.

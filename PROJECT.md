@@ -52,7 +52,7 @@ DSX의 작업 계획 G2~G10을 그대로 따른다. 단계 번호는 DSX의 `PRO
 |---|---|---|
 | T1 | 짓고 파일을 검사한다. 종류, 이름, 풀리지 않은 기호, 서명 | 된다. Libsystem의 `build.py check` |
 | T2 | 우리가 쓴 코드를 Linux용으로 지어 함수마다 시험한다. arm64는 QEMU의 사용자 모드로 돌린다 | 된다 |
-| T3 | 지은 Mach-O를 Linux의 프로세스 하나에 올려 함수를 부른다. 커널에 묻는 것은 시험이 정한 답만 받고, 정하지 않은 물음은 이름을 말하고 실패한다. 앱을 돌리는 길이 아니고 배포하지 않는다(INTENT C2) | 없다. G2.3이 만든다 |
+| T3 | 지은 Mach-O를 Linux의 프로세스 하나에 올려 함수를 부른다. 커널에 묻는 것은 시험이 정한 답만 받고, 정하지 않은 물음은 이름을 말하고 실패한다. 앱을 돌리는 길이 아니고 배포하지 않는다(INTENT C2) | 된다. Libsystem의 `tests/built/`. 다른 부품 레포는 아직 그것을 부르지 못한다 |
 | T4 | DSG의 커널 위에서 돌린다. 프로세스, Mach 메시지, 서비스, 이미지 | 안 된다. DSX의 G1이 프로그램을 돌려야 한다 |
 | T5 | 실제 PC에 설치해 손으로 본다. 창, 글자 입력, 소리(SPEC §6) | 안 된다. T4와 G7 뒤 |
 
@@ -62,10 +62,10 @@ T4가 될 때까지 T4가 필요한 항목은 "끝"이라고 적지 않고 "T3�
 
 | ID | 할 일 | 레포 | 기다리는 것 | 시험 | 끝난 것으로 보는 때 | 상태 |
 |---|---|---|---|---|---|---|
-| G2.0 | x86_64용으로 끝까지 짓는다 | Libsystem | 없음 | T1 | 모든 파일이 지어지고 풀리지 않은 기호가 없다 | T1까지(RESEARCH R5) |
+| G2.0 | x86_64용으로 끝까지 짓는다 | Libsystem | 없음 | T1 | 모든 파일이 지어지고 풀리지 않은 기호가 없다 | T3까지(RESEARCH R5, R9) |
 | G2.1 | 해시 SHA-1과 SHA-2를 공개된 암호 라이브러리로 만든다. ARM에서는 모든 프로그램이 시작할 때 부른다 | GalapagOS(판), Libsystem | 없음 | T1, T2 | dyld와 `libcorecrypto`가 부르는 해시가 공개된 시험값과 같고, 프로그램을 끝내던 대역이 없다 | 끝 (2026-12-30) |
-| G2.2 | arm64용으로 짓는다 | Libsystem | G2.1 | T1, T2 | G2.0과 같은 것이 arm64에서 된다. 명령 하나가 두 프로세서를 모두 짓는다 | 지금 |
-| G2.3 | T3의 시험대를 만든다. Mach-O를 올리고, 주소를 맞추고, 없는 함수를 시험의 것으로 잇는다 | Libsystem | G2.0. arm64는 G2.2 | T3 | 지은 라이브러리의 문자열, 메모리, 정렬, 해시, 수학, Objective-C의 함수가 두 프로세서에서 맞는 답을 낸다 | 다음 |
+| G2.2 | arm64용으로 짓는다 | Libsystem | G2.1 | T1, T2 | G2.0과 같은 것이 arm64에서 된다. 명령 하나가 두 프로세서를 모두 짓는다 | 끝 (2026-12-30) |
+| G2.3 | T3의 시험대를 만든다. Mach-O를 올리고, 주소를 맞추고, 없는 함수를 시험의 것으로 잇는다 | Libsystem | G2.0. arm64는 G2.2 | T3 | 지은 라이브러리의 문자열, 메모리, 정렬, 해시, 수학, Objective-C의 함수가 두 프로세서에서 맞는 답을 낸다 | 끝 (2026-12-30). 찾은 것은 RESEARCH R9 |
 | G2.4 | `CommonCrypto`를 짓는다. 대칭 암호, HMAC, 열쇠 만들기와, 프로세서의 암호 명령 쓰기 | Libsystem | G2.1 | T1, T2, T3 | O-FR-7의 수용 기준. libSystem의 구성원에 `libcommonCrypto`가 든다 | |
 | G2.5 | 라이선스가 분명한 블록 런타임과 libclosure의 ABI를 견준다 | Libsystem | 없음 | T3 | 다른 점의 목록이 RESEARCH에 있고 Q3에 답할 수 있다 | |
 | G2.6 | Swift 런타임과 표준 라이브러리를 짓는다 | Libsystem | G2.2 | T1, T3 | `libswiftCore`와 Concurrency, Observation이 두 프로세서에서 지어지고 풀리지 않은 기호가 없다 | Linux용 Swift 도구가 필요하다. 우리 기계에서는 `download.swift.org`가 막혀 있어 GitHub의 기계에서 짓는다 |
@@ -77,7 +77,7 @@ arm64로 짓고 arm64e(포인터 서명)로는 짓지 않는다. 다른 회사�
 
 | ID | 할 일 | 레포 | 기다리는 것 | 시험 | 끝난 것으로 보는 때 | 상태 |
 |---|---|---|---|---|---|---|
-| G4.1 | libxpc의 자료형. 사전, 배열, 문자열, 숫자, 자료와 복사, 비교, 설명, 바이트로 적고 읽기 | launchd, Libsystem(대역 바꾸기) | G2.0 | T1, T2, T3 | 공개된 API의 자료형 함수가 모두 있고, 적은 것을 읽으면 처음과 같다. 깨진 바이트는 거절한다 | |
+| G4.1 | libxpc의 자료형. 사전, 배열, 문자열, 숫자, 자료와 복사, 비교, 설명, 바이트로 적고 읽기 | launchd, Libsystem(대역 바꾸기) | G2.0 | T1, T2, T3 | 공개된 API의 자료형 함수가 모두 있고, 적은 것을 읽으면 처음과 같다. 깨진 바이트는 거절한다 | 지금 |
 | G4.2 | libxpc의 연결. Mach 메시지와 libdispatch 위에서 묻고 답한다 | launchd | G4.1 | T3(두 끝을 한 프로세스에서), T4 | 서비스와 앱이 메시지를 주고받고, 한쪽이 끝나면 다른 쪽이 안다 | |
 | G4.3 | launchd. `launchd.plist`를 읽고, 서비스의 상태를 맡고, 켜고, 끝나면 다시 켠다. 옛 판에서 시작할지 새로 쓸지를 먼저 견준다 | launchd | G4.1 | T2(읽기와 상태), T4(켜기) | O-FR-8의 수용 기준 | |
 | G4.4 | 가장 작은 이미지. dyld, libSystem, launchd, 첫 프로그램 | GalapagOS(`systems/image/`) | G2.7, G4.3 | T1, T4 | O-FR-4의 수용 기준. DSG에서 첫 프로그램이 글을 쓰고 끝난다 | DSX의 G1을 기다린다 |
@@ -87,7 +87,7 @@ arm64로 짓고 arm64e(포인터 서명)로는 짓지 않는다. 다른 회사�
 
 | ID | 할 일 | 레포 | 기다리는 것 | 시험 | 끝난 것으로 보는 때 | 상태 |
 |---|---|---|---|---|---|---|
-| G5.1 | CoreFoundation을 swift-corelibs-foundation의 C 소스로 두 프로세서에 맞게 짓는다 | GalapagOS(판), Foundation | G2.2 | T1, T3 | `CoreFoundation.framework`가 지어지고, 문자열, 컬렉션, 날짜, 속성 목록의 함수가 맞는 답을 낸다 | |
+| G5.1 | CoreFoundation을 swift-corelibs-foundation의 C 소스로 두 프로세서에 맞게 짓는다 | GalapagOS(판), Foundation | G2.2 | T1, T3 | `CoreFoundation.framework`가 지어지고, 문자열, 컬렉션, 날짜, 속성 목록의 함수가 맞는 답을 낸다 | 다음 |
 | G5.2 | CoreFoundation의 자료형이 Objective-C의 객체로도 쓰이게 한다(toll-free bridging) | Foundation | G5.1 | T3 | `CFString`에 `NSString`의 메서드를 보내고 그 반대도 된다. 상수 문자열도 같다 | |
 | G5.3 | Foundation의 Objective-C 쪽을 새로 쓴다. 값과 컬렉션, 파일, 실행 고리, 직렬화의 차례다 | Foundation | G5.2 | T1, T3, T4 | O-FR-10의 수용 기준 가운데 Objective-C | |
 | G5.4 | Foundation의 Swift 쪽과 Combine | Foundation | G5.3, G2.6 | T1, T3, T4 | O-FR-10의 수용 기준 가운데 Swift | |
