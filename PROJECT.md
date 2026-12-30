@@ -63,9 +63,9 @@ T4가 될 때까지 T4가 필요한 항목은 "끝"이라고 적지 않고 "T3�
 | ID | 할 일 | 레포 | 기다리는 것 | 시험 | 끝난 것으로 보는 때 | 상태 |
 |---|---|---|---|---|---|---|
 | G2.0 | x86_64용으로 끝까지 짓는다 | Libsystem | 없음 | T1 | 모든 파일이 지어지고 풀리지 않은 기호가 없다 | T1까지(RESEARCH R5) |
-| G2.1 | 해시 SHA-1과 SHA-2를 공개된 암호 라이브러리로 만든다. ARM에서는 모든 프로그램이 시작할 때 부른다 | GalapagOS(판), Libsystem | 없음 | T1, T2 | dyld와 `libcorecrypto`가 부르는 해시가 공개된 시험값과 같고, 프로그램을 끝내던 대역이 없다 | 지금 |
-| G2.2 | arm64용으로 짓는다 | Libsystem | G2.1 | T1, T2 | G2.0과 같은 것이 arm64에서 된다. 명령 하나가 두 프로세서를 모두 짓는다 | 다음 |
-| G2.3 | T3의 시험대를 만든다. Mach-O를 올리고, 주소를 맞추고, 없는 함수를 시험의 것으로 잇는다 | Libsystem | G2.0. arm64는 G2.2 | T3 | 지은 라이브러리의 문자열, 메모리, 정렬, 해시, 수학, Objective-C의 함수가 두 프로세서에서 맞는 답을 낸다 | |
+| G2.1 | 해시 SHA-1과 SHA-2를 공개된 암호 라이브러리로 만든다. ARM에서는 모든 프로그램이 시작할 때 부른다 | GalapagOS(판), Libsystem | 없음 | T1, T2 | dyld와 `libcorecrypto`가 부르는 해시가 공개된 시험값과 같고, 프로그램을 끝내던 대역이 없다 | 끝 (2026-12-30) |
+| G2.2 | arm64용으로 짓는다 | Libsystem | G2.1 | T1, T2 | G2.0과 같은 것이 arm64에서 된다. 명령 하나가 두 프로세서를 모두 짓는다 | 지금 |
+| G2.3 | T3의 시험대를 만든다. Mach-O를 올리고, 주소를 맞추고, 없는 함수를 시험의 것으로 잇는다 | Libsystem | G2.0. arm64는 G2.2 | T3 | 지은 라이브러리의 문자열, 메모리, 정렬, 해시, 수학, Objective-C의 함수가 두 프로세서에서 맞는 답을 낸다 | 다음 |
 | G2.4 | `CommonCrypto`를 짓는다. 대칭 암호, HMAC, 열쇠 만들기와, 프로세서의 암호 명령 쓰기 | Libsystem | G2.1 | T1, T2, T3 | O-FR-7의 수용 기준. libSystem의 구성원에 `libcommonCrypto`가 든다 | |
 | G2.5 | 라이선스가 분명한 블록 런타임과 libclosure의 ABI를 견준다 | Libsystem | 없음 | T3 | 다른 점의 목록이 RESEARCH에 있고 Q3에 답할 수 있다 | |
 | G2.6 | Swift 런타임과 표준 라이브러리를 짓는다 | Libsystem | G2.2 | T1, T3 | `libswiftCore`와 Concurrency, Observation이 두 프로세서에서 지어지고 풀리지 않은 기호가 없다 | Linux용 Swift 도구가 필요하다. 우리 기계에서는 `download.swift.org`가 막혀 있어 GitHub의 기계에서 짓는다 |

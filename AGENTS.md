@@ -45,6 +45,13 @@ A repository that is a fork has one more, `sync`: the upstream branch as it is, 
 commits. Upstream's changes come in there and go from there into `develop` through a pull request.
 None of upstream's other branches is kept.
 
+**A merged work branch is deleted by itself**, in every repository of GalapagOS and in no other project's
+(owner, 2026-12-30): `.github/workflows/delete-merged-branch.yml`, the same file in each. It leaves
+`main`, `develop`, `preview`, `release`, `sync` and the default branch, a branch with commits that were
+not in the pull request, and one that another pull request goes into. GitHub's own setting for this
+stays off, because it would delete `develop` and `release` after they are merged into `main`. GitHub
+starts no workflow for a merge that a workflow makes with its own token, so a workflow does not merge.
+
 ## Where a test runs
 
 For every repository of GalapagOS (owner, 2026-12-30):
@@ -53,7 +60,8 @@ For every repository of GalapagOS (owner, 2026-12-30):
   x86_64.
 - A workflow is for what our own machine cannot run, such as another processor or another system, and
   is started by hand for that. It uses GitHub's standard machines, which cost nothing for a public
-  repository, and no larger one. `release-sync.yml` here is the one that starts by itself.
+  repository, and no larger one. Those that keep the branches in order start by themselves:
+  `delete-merged-branch.yml` everywhere, `release-sync.yml` here, and `upstream-sync.yml` in the forks.
 - A workflow needs no secret: whoever copies the repository can run it.
 
 ## Where a rule names a folder of DSA or DSX
