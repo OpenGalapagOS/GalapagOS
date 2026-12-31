@@ -87,13 +87,13 @@ arm64로 짓고 arm64e(포인터 서명)로는 짓지 않는다. 다른 회사�
 
 | ID | 할 일 | 레포 | 기다리는 것 | 시험 | 끝난 것으로 보는 때 | 상태 |
 |---|---|---|---|---|---|---|
-| G5.1 | CoreFoundation을 swift-corelibs-foundation의 C 소스로 두 프로세서에 맞게 짓는다 | GalapagOS(판), Foundation | G2.2 | T1, T3 | `CoreFoundation.framework`가 지어지고, 문자열, 컬렉션, 날짜, 속성 목록의 함수가 맞는 답을 낸다 | T3까지 (2026-12-30). 실행 루프는 T4. 헤더에 있고 아직 없는 이름 192개는 Foundation의 `missing.txt`, 찾은 것은 RESEARCH R10 |
+| G5.1 | CoreFoundation을 swift-corelibs-foundation의 C 소스로 두 프로세서에 맞게 짓는다 | GalapagOS(판), Foundation | G2.2 | T1, T3 | `CoreFoundation.framework`가 지어지고, 문자열, 컬렉션, 날짜, 속성 목록의 함수가 맞는 답을 낸다 | T3까지 (2026-12-30). 실행 루프는 T4. 헤더에 있고 아직 없는 이름 57개는 Foundation의 `missing.txt`, 찾은 것은 RESEARCH R10 |
 | G5.2 | CoreFoundation의 자료형이 Objective-C의 객체로도 쓰이게 한다(toll-free bridging) | Foundation | G5.1 | T3 | `CFString`에 `NSString`의 메서드를 보내고 그 반대도 된다. 상수 문자열도 같다 | 끝 (2026-12-30). 문자열, 배열, 딕셔너리, 집합, 숫자, 데이터, 날짜, 널, 블록까지. 나머지 자료형의 클래스는 G5.3b와 G5.3d. 찾은 것은 RESEARCH R11 |
 | G5.3a | Foundation의 Objective-C 쪽을 새로 쓴다. 첫째로 `Foundation.framework`와 그 헤더, 그리고 문자열, 컬렉션, 숫자, 데이터, 날짜, 예외의 공개된 메서드 | Foundation | G5.2 | T1, T3 | 헤더가 ARC와 모듈로 읽힌다. 그 클래스들을 쓰는 프로그램이 `alloc`과 `init`부터 형식 문자열까지 맞는 답을 낸다 | T3까지 (2026-12-30). 아직 없는 클래스가 필요한 메서드는 헤더에도 두지 않았고, 그 클래스와 함께 더한다 |
 | G5.3b | 오류, 로캘, 시간대, 달력, 문자 집합, URL, 형식 만들기, 속성 문자열의 클래스 | Foundation | G5.3a | T3 | 위와 같다. `CFURL`과 `CFLocale` 등도 객체가 된다 | T3까지 (2026-12-31). 바이트 수, 측정, 사람 이름, 날짜 구성 요소를 글로 만드는 것은 G5.3e에서 한다. 파일을 읽고 쓰는 메서드와 URL이 가리키는 파일의 값은 G5.3d에서 한다 |
 | G5.3c | 메시지를 담고 넘기기(`NSInvocation`, `NSProxy`), 이름으로 값을 읽고 지켜보기(KVC, KVO), 알림(`NSNotificationCenter`) | Foundation | G5.3a | T3 | 두 프로세서에서 인자를 레지스터와 스택에 나눠 가진 메시지가 그대로 넘어간다 | T3까지 (2026-12-31). 여러 스레드에서 한꺼번에 지켜보는 것은 T4. 프로그램 사이의 알림은 G4.5, 알림을 모아 보내는 줄(`NSNotificationQueue`)은 G5.3f |
-| G5.3d | 파일(`NSFileManager`, `NSFileHandle`, 문자열과 데이터를 파일로), 묶음, 설정, 프로세스의 정보 | Foundation | G5.3b, G5.3c | T3 | 파일을 만들고 옮기고 읽는 것이 맞고, 없는 파일은 까닭이 담긴 오류를 준다. 묶음에서 언어에 맞는 자원을 찾는다 | 지금 |
-| G5.3e | 직렬화(`NSCoding`, 속성 목록, JSON, XML)와 정규식, 조건식, 정렬 기준, `NSDecimalNumber`, 남은 형식 만들기 | Foundation | G5.3b, G5.3c | T3 | 적은 것을 읽으면 처음과 같다. 깨진 입력은 오류를 낸다 | |
+| G5.3d | 파일(`NSFileManager`, `NSFileHandle`, 문자열과 데이터를 파일로), 묶음, 설정, 프로세스의 정보 | Foundation | G5.3b, G5.3c | T3 | 파일을 만들고 옮기고 읽는 것이 맞고, 없는 파일은 까닭이 담긴 오류를 준다. 묶음에서 언어에 맞는 자원을 찾는다 | T3까지 (2026-12-31). 묶음의 코드를 부르는 것은 T4. 설정은 `cfprefsd`(G4.5)가 생길 때까지 바꿀 때마다 파일에 쓴다. URL로 된 설정 값과 북마크는 G5.3e. 문서의 종류는 CoreServices를 기다린다 |
+| G5.3e | 직렬화(`NSCoding`, 속성 목록, JSON, XML)와 정규식, 조건식, 정렬 기준, `NSDecimalNumber`, 남은 형식 만들기 | Foundation | G5.3b, G5.3c | T3 | 적은 것을 읽으면 처음과 같다. 깨진 입력은 오류를 낸다 | 지금 |
 | G5.3f | 실행 고리, 스레드와 잠금, 타이머, 작업의 줄(`NSOperationQueue`), 스트림, 다른 프로그램 띄우기(`NSTask`) | Foundation | G5.3d | T3(커널이 없어도 되는 것), T4 | O-FR-10의 수용 기준 가운데 Objective-C | |
 | G5.4 | Foundation의 Swift 쪽과 Combine | Foundation | G5.3a부터 f까지, G2.6 | T1, T3, T4 | O-FR-10의 수용 기준 가운데 Swift | |
 
