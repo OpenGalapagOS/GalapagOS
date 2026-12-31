@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """The pins (systems/versions.toml) and what scripts/sources.py does with them. Needs no network."""
 
+import io
 import pathlib
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -150,6 +152,128 @@ class Prepare(unittest.TestCase):
                 patch.write_text(patch.read_text().replace("-int a", "-int c"))
                 with self.assertRaisesRegex(sources.PinError, "does not apply"):
                     sources.prepare_one("x", root / "b", root / "p")
+
+
+def write_toml(folder, text):
+    path = folder / "versions.toml"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+GOOD_SHA = "a" * 40
+OTHER_SHA = "b" * 40
+
+
+def sample_toml(fmt=1, extra_source="", commit=GOOD_SHA, url="https://example.invalid/a", omit_role=False):
+    role_line = "" if omit_role else 'role = "sample"\n'
+    return (
+        f"format = {fmt}\n"
+        "[manifest]\n"
+        'url = "https://example.invalid/m"\n'
+        'tag = "m1"\n'
+        f'commit = "{GOOD_SHA}"\n'
+        "[[source]]\n"
+        'name = "alpha"\n'
+        'group = "core"\n'
+        f'url = "{url}"\n'
+        'tag = "v1"\n'
+        f'commit = "{commit}"\n'
+        "manifest = true\n"
+        'licence = "MIT"\n'
+        f"{role_line}"
+        f"{extra_source}"
+    )
+
+
+class Load(unittest.TestCase):
+    def test_o_fr3_load_rejects_unknown_format(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(sources.PinError, "unknown format"):
+                sources.load(write_toml(pathlib.Path(tmp), sample_toml(fmt=2)))
+
+    def test_o_fr3_load_rejects_missing_field(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(sources.PinError, "missing or has the wrong type"):
+                sources.load(write_toml(pathlib.Path(tmp), sample_toml(omit_role=True)))
+
+    def test_o_fr3_load_rejects_duplicate_name(self):
+        dup = (
+            "[[source]]\n"
+            'name = "alpha"\n'
+            'group = "core"\n'
+            'url = "https://example.invalid/dup"\n'
+            'tag = "v2"\n'
+            f'commit = "{OTHER_SHA}"\n'
+            "manifest = false\n"
+            'licence = "MIT"\n'
+            'role = "dup"\n'
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(sources.PinError, "bad or duplicate name"):
+                sources.load(write_toml(pathlib.Path(tmp), sample_toml(extra_source=dup)))
+
+    def test_o_fr3_load_rejects_short_commit_and_non_https_url(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(sources.PinError, "full SHA-1"):
+                sources.load(write_toml(pathlib.Path(tmp), sample_toml(commit="abcdef1234")))
+            with self.assertRaisesRegex(sources.PinError, "must be https"):
+                sources.load(write_toml(pathlib.Path(tmp), sample_toml(url="http://example.invalid/a")))
+
+
+class Select(unittest.TestCase):
+    def setUp(self):
+        self.data = {
+            "source": [
+                {"name": "xnu", "group": "core"},
+                {"name": "Libc", "group": "core"},
+                {"name": "llvm", "group": "build"},
+                {"name": "swift", "group": "swift"},
+            ]
+        }
+
+    def test_o_fr3_select_empty_all_and_group(self):
+        self.assertEqual([s["name"] for s in sources.select(self.data, [])], ["xnu", "Libc", "llvm"])
+        self.assertEqual([s["name"] for s in sources.select(self.data, ["all"])],
+                         ["xnu", "Libc", "llvm", "swift"])
+        self.assertEqual([s["name"] for s in sources.select(self.data, ["core"])], ["xnu", "Libc"])
+
+
+class Dsx(unittest.TestCase):
+    def test_o_fr3_dsx_compares_same_different_one_sided_and_renamed_availability(self):
+        data = {
+            "source": [
+                {"name": "same", "url": "https://example.invalid/same", "commit": GOOD_SHA},
+                {"name": "diff", "url": "https://example.invalid/diff", "commit": GOOD_SHA},
+                {"name": "only_here", "url": "https://example.invalid/here", "commit": GOOD_SHA},
+                {"name": "AvailabilityVersions", "url": "https://example.invalid/av", "commit": GOOD_SHA},
+            ]
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout = pathlib.Path(tmp)
+            kernel = checkout / "dsx/kernel/xnu/revision"
+            userland = checkout / "subsystems/dsg/userland/revision"
+            kernel.parent.mkdir(parents=True)
+            userland.parent.mkdir(parents=True)
+            kernel.write_text(
+                f"same_url=https://example.invalid/same\nsame_revision={GOOD_SHA}\n"
+                f"diff_url=https://example.invalid/diff\ndiff_revision={OTHER_SHA}\n",
+                encoding="utf-8",
+            )
+            userland.write_text(
+                f"availability_url=https://example.invalid/av\navailability_revision={GOOD_SHA}\n"
+                f"only_dsx_url=https://example.invalid/dsx\nonly_dsx_revision={GOOD_SHA}\n",
+                encoding="utf-8",
+            )
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = sources.dsx(data, checkout)
+            out = buf.getvalue()
+            self.assertEqual(rc, 1)
+            self.assertIn("ok    same", out)
+            self.assertIn(f"FAIL  diff  {GOOD_SHA} here, {OTHER_SHA} in DSX", out)
+            self.assertIn("only_here  only here", out)
+            self.assertIn("ok    AvailabilityVersions", out)
+            self.assertIn("only_dsx  only in DSX", out)
 
 
 if __name__ == "__main__":
