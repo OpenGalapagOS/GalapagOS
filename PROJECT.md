@@ -93,8 +93,8 @@ arm64로 짓고 arm64e(포인터 서명)로는 짓지 않는다. 다른 회사�
 | G5.3b | 오류, 로캘, 시간대, 달력, 문자 집합, URL, 형식 만들기, 속성 문자열의 클래스 | Foundation | G5.3a | T3 | 위와 같다. `CFURL`과 `CFLocale` 등도 객체가 된다 | T3까지 (2026-12-31). 바이트 수, 측정, 사람 이름, 날짜 구성 요소를 글로 만드는 것은 G5.3e에서 한다. 파일을 읽고 쓰는 메서드와 URL이 가리키는 파일의 값은 G5.3d에서 한다 |
 | G5.3c | 메시지를 담고 넘기기(`NSInvocation`, `NSProxy`), 이름으로 값을 읽고 지켜보기(KVC, KVO), 알림(`NSNotificationCenter`) | Foundation | G5.3a | T3 | 두 프로세서에서 인자를 레지스터와 스택에 나눠 가진 메시지가 그대로 넘어간다 | T3까지 (2026-12-31). 여러 스레드에서 한꺼번에 지켜보는 것은 T4. 프로그램 사이의 알림은 G4.5, 알림을 모아 보내는 줄(`NSNotificationQueue`)은 G5.3f |
 | G5.3d | 파일(`NSFileManager`, `NSFileHandle`, 문자열과 데이터를 파일로), 묶음, 설정, 프로세스의 정보 | Foundation | G5.3b, G5.3c | T3 | 파일을 만들고 옮기고 읽는 것이 맞고, 없는 파일은 까닭이 담긴 오류를 준다. 묶음에서 언어에 맞는 자원을 찾는다 | T3까지 (2026-12-31). 묶음의 코드를 부르는 것은 T4. 설정은 `cfprefsd`(G4.5)가 생길 때까지 바꿀 때마다 파일에 쓴다. URL로 된 설정 값과 북마크는 G5.3e. 문서의 종류는 CoreServices를 기다린다 |
-| G5.3e | 직렬화(`NSCoding`, 속성 목록, JSON, XML)와 정규식, 조건식, 정렬 기준, `NSDecimalNumber`, 남은 형식 만들기 | Foundation | G5.3b, G5.3c | T3 | 적은 것을 읽으면 처음과 같다. 깨진 입력은 오류를 낸다 | 지금 |
-| G5.3f | 실행 고리, 스레드와 잠금, 타이머, 작업의 줄(`NSOperationQueue`), 스트림, 다른 프로그램 띄우기(`NSTask`) | Foundation | G5.3d | T3(커널이 없어도 되는 것), T4 | O-FR-10의 수용 기준 가운데 Objective-C | |
+| G5.3e | 직렬화(`NSCoding`, 속성 목록, JSON, XML)와 정규식, 조건식, 정렬 기준, `NSDecimalNumber`, 남은 형식 만들기 | Foundation | G5.3b, G5.3c | T3 | 적은 것을 읽으면 처음과 같다. 깨진 입력은 오류를 낸다 | T3까지 (2026-12-31). XML은 libxml2가 읽고, 그것과 libz를 앱도 쓸 수 있게 함께 지었다. 스트림에서 XML을 읽는 것은 G5.3f. 북마크는 파일 시스템의 번호가 있어야 하므로 T4에서 한다 |
+| G5.3f | 실행 고리, 스레드와 잠금, 타이머, 작업의 줄(`NSOperationQueue`), 스트림, 다른 프로그램 띄우기(`NSTask`) | Foundation | G5.3d | T3(커널이 없어도 되는 것), T4 | O-FR-10의 수용 기준 가운데 Objective-C | 지금. 되돌리기(`NSUndoManager`)도 여기서 한다 |
 | G5.4 | Foundation의 Swift 쪽과 Combine | Foundation | G5.3a부터 f까지, G2.6 | T1, T3, T4 | O-FR-10의 수용 기준 가운데 Swift | |
 
 ### G3과 G6 그리기와 창
