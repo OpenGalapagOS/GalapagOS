@@ -320,6 +320,17 @@ licence = "Unicode-3.0, Apache-2.0 WITH Swift-exception"
 role = "libicucore: Apple's ICU 76 with its data"
 
 [[source]]
+name = "zlib"
+group = "foundation"
+url = "https://github.com/apple-oss-distributions/zlib"
+tag = "zlib-100.120.1"
+commit = "3dbd11404a18ac1d6ed3ca9c1d6a01d049bf8674"
+manifest = true
+folders = "zlib/doc"
+licence = "Zlib"
+role = "libz, under libxml2 and for the programs that call it themselves; without Apple's folder AddOn"
+
+[[source]]
 name = "libxml2"
 group = "foundation"
 url = "https://github.com/apple-oss-distributions/libxml2"
