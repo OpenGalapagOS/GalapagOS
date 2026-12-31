@@ -320,6 +320,17 @@ licence = "Unicode-3.0, Apache-2.0 WITH Swift-exception"
 role = "libicucore: Apple's ICU 76 with its data"
 
 [[source]]
+name = "libxml2"
+group = "foundation"
+url = "https://github.com/apple-oss-distributions/libxml2"
+tag = "libxml2-39.10"
+commit = "4a38cab210b7f915ffde8db164d2812263564342"
+manifest = true
+folders = "libxml2/include 'Pregenerated Files'"
+licence = "MIT"
+role = "libxml2, under NSXMLParser and for the programs that call it themselves"
+
+[[source]]
 name = "CF"
 group = "foundation"
 url = "https://github.com/apple-oss-distributions/CF"

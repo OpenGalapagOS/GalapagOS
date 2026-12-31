@@ -20,6 +20,7 @@ import argparse
 import concurrent.futures
 import pathlib
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -95,7 +96,7 @@ def fetch_one(url, commit, dest, folders=""):
         few = ["--filter=blob:none"]
         git("config", "remote.origin.promisor", "true", cwd=dest)
         git("config", "remote.origin.partialclonefilter", "blob:none", cwd=dest)
-        git("sparse-checkout", "set", "--cone", *folders.split(), cwd=dest)
+        git("sparse-checkout", "set", "--cone", *shlex.split(folders), cwd=dest)
     # By commit, not by tag: a tag that was moved upstream must not change what we get.
     git("fetch", "-q", "--depth", "1", "--no-tags", *few, "origin", commit, cwd=dest)
     git("checkout", "-q", "--detach", commit, cwd=dest)
