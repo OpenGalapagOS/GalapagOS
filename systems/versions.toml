@@ -370,16 +370,16 @@ role = "the Swift runtime and standard library; that it is 6.3 is known, the .2 
 name = "launchd"
 layer = "services"
 url = "https://github.com/OpenGalapagOS/launchd"
-commit = "de81b2a95b45d0c7e5a167a34d005e2ef2a2f56e"
+commit = "20bacdf731a9226ad772fc5fe4fae0b7aaf3fca5"
 
 [[part]]
 name = "Libsystem"
 layer = "base"
 url = "https://github.com/OpenGalapagOS/Libsystem"
-commit = "15e2fafd62710a801d5eed12b419264650615f5a"
+commit = "dc00b23d93858f6378e5d70dbe1bdda4df11b0dd"
 
 [[part]]
 name = "Foundation"
 layer = "frameworks"
 url = "https://github.com/OpenGalapagOS/Foundation"
-commit = "c355361cac6be9b39000545c403eb07d33ccda7a"
+commit = "2a7692f07ad1d3b5a73b7ffe863f34c5634c0258"
