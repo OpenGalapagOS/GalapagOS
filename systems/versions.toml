@@ -292,7 +292,7 @@ url = "https://github.com/openssl/openssl"
 tag = "openssl-3.5.9"
 commit = "45e844fa2a14ec92d146bd8f5778ac130b6625fb"
 manifest = false
-folders = "crypto/aes crypto/bf crypto/cast crypto/des crypto/md2 crypto/md4 crypto/md5 crypto/modes crypto/rc2 crypto/rc4 crypto/ripemd crypto/sha include"
+folders = "crypto/aes crypto/bf crypto/bn crypto/cast crypto/des crypto/ec crypto/md2 crypto/md4 crypto/md5 crypto/modes crypto/rc2 crypto/rc4 crypto/ripemd crypto/sha include"
 licence = "Apache-2.0"
 role = "the digests and ciphers under libcorecrypto, and the digests of dyld; a branch with support until 2030"
 
