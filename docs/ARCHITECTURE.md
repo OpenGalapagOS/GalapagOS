@@ -61,7 +61,8 @@ flowchart TB
 | XNU | 커널 | 공개, 최신 | 원본 | [xnu](https://github.com/apple-oss-distributions/xnu) (APSL) | 판 고정과 패치. 패치는 DSX에 있음 |
 | dyld | 프로그램과 라이브러리를 불러옴 | 공개, 최신 | 원본 | [dyld](https://github.com/apple-oss-distributions/dyld) (APSL) | 판 고정과 패치 |
 | Libc, libpthread, libmalloc, Libsystem | C 라이브러리 | 공개, 최신 | 원본 | [Libc](https://github.com/apple-oss-distributions/Libc), [libpthread](https://github.com/apple-oss-distributions/libpthread), [libmalloc](https://github.com/apple-oss-distributions/libmalloc), [Libsystem](https://github.com/apple-oss-distributions/Libsystem) (APSL) | 판 고정과 패치 |
-| objc4, libclosure | Objective-C 런타임과 블록 | 공개, 최신 | 원본 | [objc4](https://github.com/apple-oss-distributions/objc4) (APSL), [libclosure](https://github.com/apple-oss-distributions/libclosure) (소스에 허락하는 글이 없음, RESEARCH R4) | 판 고정과 패치 |
+| objc4 | Objective-C 런타임 | 공개, 최신 | 원본 | [objc4](https://github.com/apple-oss-distributions/objc4) (APSL) | 판 고정과 패치 |
+| 블록 런타임 | 블록 | 공개되었지만 허락하는 글이 없음(RESEARCH R4) | 같은 코드에서 갈라진 것 | [swift-corelibs-libdispatch](https://github.com/swiftlang/swift-corelibs-libdispatch)의 `src/BlocksRuntime` (Apache-2.0 WITH Swift-exception) | 판 고정과 패치. 서명된 포인터를 더함 |
 | libdispatch | 비동기 실행(GCD) | 공개, 최신 | 원본 | [libdispatch](https://github.com/apple-oss-distributions/libdispatch) (Apache-2.0) | 판 고정 |
 | Swift 런타임, 표준 라이브러리 | Swift 앱의 바탕 | 공개, 최신 | 원본 | [swift](https://github.com/swiftlang/swift) (Apache-2.0) | 판 고정 |
 | corecrypto | 암호의 바탕 | 내려받기는 되나 배포 불가 | 없음 | [CommonCrypto](https://github.com/apple-oss-distributions/CommonCrypto) (겉의 API만) | 같은 API를 공개 암호 라이브러리로 새로 |

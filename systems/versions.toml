@@ -90,14 +90,14 @@ licence = "APSL-2.0; 26 files without text"
 role = "the Objective-C runtime"
 
 [[source]]
-name = "libclosure"
+name = "swift-corelibs-libdispatch"
 group = "core"
-url = "https://github.com/apple-oss-distributions/libclosure"
-tag = "libclosure-96"
-commit = "3668b0837f47be3cc1c404fb5e360f4ff178ca13"
-manifest = true
-licence = "none named: the headers hold an unfilled placeholder"
-role = "the runtime of blocks"
+url = "https://github.com/swiftlang/swift-corelibs-libdispatch"
+tag = "swift-6.4.4-RELEASE"
+commit = "024805abec6daa9cdda569fd736b9c7686dfd735"
+manifest = false
+licence = "Apache-2.0 WITH Swift-exception"
+role = "the runtime of blocks, of its folder src/BlocksRuntime alone"
 
 [[source]]
 name = "libdispatch"
