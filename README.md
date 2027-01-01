@@ -58,8 +58,13 @@ uv run --no-project python scripts/sources.py fetch      # the pinned sources, i
 uv run --no-project python scripts/sources.py verify     # are they what is pinned?
 uv run --no-project python scripts/sources.py evidence   # is each pin on Apple's list for macOS 26.5?
 uv run --no-project python scripts/sources.py prepare    # copies into build/src/, ready to build from
+uv run --no-project python systems/build.py              # the parts there are, put where they are in the system
 bash scripts/test.sh                                     # the tests, without a network
 ```
+
+`systems/build.py` needs what [Libsystem](https://github.com/OpenGalapagOS/Libsystem#building) needs, and takes
+ten minutes or more the first time. The system is then in `build/system/<processor>/root`. It does not start
+by itself: that needs DSX.
 
 `prepare` leaves out the files that may not be handed on (Apple's corecrypto in XNU's repository) and
 applies the patches in `patches/<name>/`, when there are any. No SDK of Apple's is needed, and none is
@@ -67,8 +72,9 @@ used.
 
 | Path | What it is |
 |---|---|
-| `systems/` | the operating system, one folder per layer. Today it has the pins alone |
-| `systems/versions.toml` | the pinned version of every source, and the one place that names it |
+| `systems/` | the operating system, one folder per layer. `systems/<layer>/<part>/part.toml` says how a part is built |
+| `systems/build.py` | builds the parts at their pinned commits and puts the files where they are in the system |
+| `systems/versions.toml` | the pinned version of every source and every part of ours, and the one place that names it |
 | `scripts/sources.py` | fetches, verifies and patches the sources |
 | `scripts/test.sh` | runs the tests in `scripts/tests/` |
 

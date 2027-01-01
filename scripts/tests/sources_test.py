@@ -186,6 +186,20 @@ def sample_toml(fmt=1, extra_source="", commit=GOOD_SHA, url="https://example.in
 
 
 class Load(unittest.TestCase):
+    def test_o_fr3_load_rejects_a_part_without_a_known_layer_or_named_twice(self):
+        part = f"""[[part]]
+name = "one"
+layer = "base"
+url = "https://example.invalid/one"
+commit = "{OTHER_SHA}"
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = pathlib.Path(tmp)
+            self.assertEqual(sources.load(write_toml(folder, sample_toml(extra_source=part)))["part"][0]["name"], "one")
+            for wrong in (part + part, part.replace('"base"', '"cellar"'), part.replace(OTHER_SHA, "b" * 7)):
+                with self.assertRaises(sources.PinError):
+                    sources.load(write_toml(folder, sample_toml(extra_source=wrong)))
+
     def test_o_fr3_load_rejects_unknown_format(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(sources.PinError, "unknown format"):

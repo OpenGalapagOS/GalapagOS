@@ -1,0 +1,17 @@
+# How systems/build.py builds Foundation. systems/base/Libsystem/part.toml says what the names in braces are.
+
+needs = ["Libsystem"]
+command = ["build.py", "build"]
+
+[environment]
+FOUNDATION_WORK = "{work}"
+FOUNDATION_PROCESSORS = "{processors}"
+FOUNDATION_GALAPAGOS = "{galapagos}"
+FOUNDATION_LIBSYSTEM = "{Libsystem}"
+LIBSYSTEM_WORK = "{Libsystem.work}"
+
+[image]
+# It has a copy of the base too, of which nothing is taken a second time.
+root = "{work}/{processor}/root"
+licences = "{work}/licences"
+without = ["hello"]

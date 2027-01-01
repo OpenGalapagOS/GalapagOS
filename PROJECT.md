@@ -69,7 +69,7 @@ T4가 될 때까지 T4가 필요한 항목은 "끝"이라고 적지 않고 "T3�
 | G2.4 | `CommonCrypto`를 짓는다. 대칭 암호, HMAC, 열쇠 만들기와, 프로세서의 암호 명령 쓰기 | Libsystem | G2.1 | T1, T2, T3 | O-FR-7의 수용 기준. libSystem의 구성원에 `libcommonCrypto`가 든다 | |
 | G2.5 | 라이선스가 분명한 블록 런타임과 libclosure의 ABI를 견준다 | Libsystem | 없음 | T3 | 다른 점의 목록이 RESEARCH에 있고 Q3에 답할 수 있다 | |
 | G2.6 | Swift 런타임과 표준 라이브러리를 짓는다 | Libsystem | G2.2 | T1, T3 | `libswiftCore`와 Concurrency, Observation이 두 프로세서에서 지어지고 풀리지 않은 기호가 없다 | Linux용 Swift 도구가 필요하다. 우리 기계에서는 `download.swift.org`가 막혀 있어 GitHub의 기계에서 짓는다 |
-| G2.7 | 이 레포가 Libsystem을 불러 짓는다(`systems/base/Libsystem/`). 부품 레포의 commit을 `versions.toml`에 고정하는 첫 자리다 | GalapagOS | G2.2 | T1 | 명령 하나로 고정한 판의 바탕이 이미지의 자리에 놓인다. DSX가 그것을 받아 쓸 수 있다 | |
+| G2.7 | 이 레포가 Libsystem을 불러 짓는다(`systems/base/Libsystem/`). 부품 레포의 commit을 `versions.toml`에 고정하는 첫 자리다 | GalapagOS | G2.2 | T1 | 명령 하나로 고정한 판의 바탕이 이미지의 자리에 놓인다. DSX가 그것을 받아 쓸 수 있다 | 끝 (2027-01-01). `systems/build.py`. Foundation도 같은 길로 짓는다. DSX가 받아 쓰는 것은 DSX의 변경이고 아직 하지 않았다 |
 
 arm64로 짓고 arm64e(포인터 서명)로는 짓지 않는다. 다른 회사의 앱은 arm64용 코드를 담고 나온다 [추론]. Apple의 계층을 끼우는 데 arm64e가 필요한지는 DSX의 Q44와 함께 본다.
 

@@ -1,0 +1,18 @@
+# How systems/build.py builds Libsystem. The names in braces are the folders it knows: {source} is the checkout of
+# this part, {work} what it builds in, {galapagos} this repository, and {<part>} and {<part>.work} those of a part
+# in `needs`.
+
+needs = ["launchd"]
+command = ["build.py", "build"]
+
+[environment]
+LIBSYSTEM_WORK = "{work}"
+LIBSYSTEM_PROCESSORS = "{processors}"
+LIBSYSTEM_GALAPAGOS = "{galapagos}"
+LIBSYSTEM_LAUNCHD = "{launchd}"
+
+[image]
+root = "{work}/{processor}/root"
+licences = "{work}/licences"
+# A program that only tries the base.
+without = ["hello"]
