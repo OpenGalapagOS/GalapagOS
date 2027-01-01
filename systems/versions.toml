@@ -376,7 +376,7 @@ commit = "e408bedb1be27b1c7e84b58bb632e37950ae57fd"
 name = "Libsystem"
 layer = "base"
 url = "https://github.com/OpenGalapagOS/Libsystem"
-commit = "91270f4cd9750ea2b8314dae43c79d1bf1ae12dc"
+commit = "9cce825a4582610fd0642369cb55782821e649af"
 
 [[part]]
 name = "Foundation"
