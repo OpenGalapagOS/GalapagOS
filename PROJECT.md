@@ -41,7 +41,7 @@ DSX의 작업 계획 G2~G10을 그대로 따른다. 단계 번호는 DSX의 `PRO
 ### 순서를 정한 까닭
 
 1. **커널을 기다리지 않는 일을 앞에 둔다.** DSX의 커널은 첫 프로그램을 불러오려는 데까지 가고 프로그램의 코드는 아직 돌리지 못한다(DSX `PROJECT.md` G1). 그래서 G2~G5에서 커널 없이 짓고 시험할 수 있는 것을 먼저 끝낸다. 커널이 되는 날에는 이미지를 올려 보기만 하면 되게 한다.
-2. **소유자가 정할 것은 앞 단계를 막지 않는다.** Q1(첫 앱 다섯)은 G7부터, Q2(UIKit의 출발점)는 G8부터 필요하다. Q3(블록 런타임)은 배포하기 전까지, Q4(CFNetwork)는 G7까지, Q5(ARM 번역)는 G9까지 정하면 된다.
+2. **소유자가 정할 것은 앞 단계를 막지 않는다.** Q1(첫 앱 다섯)은 G7부터, Q2(UIKit의 출발점)는 G8부터 필요하다. Q3(블록 런타임)은 정했다. Q4(CFNetwork)는 G7까지, Q5(ARM 번역)는 G9까지 정하면 된다.
 3. **두 프로세서를 함께 간다.** 바탕부터 x86_64와 arm64를 같은 변경에서 짓는다. 나중에 한꺼번에 옮기면 고칠 자리를 다시 찾아야 한다.
 
 ### 시험의 층
@@ -67,7 +67,7 @@ T4가 될 때까지 T4가 필요한 항목은 "끝"이라고 적지 않고 "T3�
 | G2.2 | arm64용으로 짓는다 | Libsystem | G2.1 | T1, T2 | G2.0과 같은 것이 arm64에서 된다. 명령 하나가 두 프로세서를 모두 짓는다 | 끝 (2026-12-30) |
 | G2.3 | T3의 시험대를 만든다. Mach-O를 올리고, 주소를 맞추고, 없는 함수를 시험의 것으로 잇는다 | Libsystem | G2.0. arm64는 G2.2 | T3 | 지은 라이브러리의 문자열, 메모리, 정렬, 해시, 수학, Objective-C의 함수가 두 프로세서에서 맞는 답을 낸다 | 끝 (2026-12-30). 찾은 것은 RESEARCH R9 |
 | G2.4 | `CommonCrypto`를 짓는다. 대칭 암호, HMAC, 열쇠 만들기와, 프로세서의 암호 명령 쓰기 | Libsystem | G2.1 | T1, T2, T3 | O-FR-7의 수용 기준. libSystem의 구성원에 `libcommonCrypto`가 든다 | |
-| G2.5 | 라이선스가 분명한 블록 런타임과 libclosure의 ABI를 견준다 | Libsystem | 없음 | T3 | 다른 점의 목록이 RESEARCH에 있고 Q3에 답할 수 있다 | |
+| G2.5 | 라이선스가 분명한 블록 런타임과 libclosure의 ABI를 견준다 | Libsystem | 없음 | T3 | 다른 점의 목록이 RESEARCH에 있고 Q3에 답할 수 있다 | T3까지 (2027-01-02). 바꾸어 지었고, 이 레포들의 시험이 두 프로세서에서 모두 통과한다. 더한 것은 RESEARCH R12. arm64e로 지은 시스템과 앱은 시험하지 못했다 |
 | G2.6 | Swift 런타임과 표준 라이브러리를 짓는다 | Libsystem | G2.2 | T1, T3 | `libswiftCore`와 Concurrency, Observation이 두 프로세서에서 지어지고 풀리지 않은 기호가 없다 | Linux용 Swift 도구가 필요하다. 우리 기계에서는 `download.swift.org`가 막혀 있어 GitHub의 기계에서 짓는다 |
 | G2.7 | 이 레포가 Libsystem을 불러 짓는다(`systems/base/Libsystem/`). 부품 레포의 commit을 `versions.toml`에 고정하는 첫 자리다 | GalapagOS | G2.2 | T1 | 명령 하나로 고정한 판의 바탕이 이미지의 자리에 놓인다. DSX가 그것을 받아 쓸 수 있다 | 끝 (2027-01-01). `systems/build.py`. Foundation도 같은 길로 짓는다. DSX가 받아 쓰는 것은 DSX의 변경이고 아직 하지 않았다 |
 
@@ -81,7 +81,7 @@ arm64로 짓고 arm64e(포인터 서명)로는 짓지 않는다. 다른 회사�
 | G4.2 | libxpc의 연결. Mach 메시지와 libdispatch 위에서 묻고 답한다 | launchd | G4.1 | T3(두 끝을 한 프로세스에서), T4 | 서비스와 앱이 메시지를 주고받고, 한쪽이 끝나면 다른 쪽이 안다 | T3까지 (2027-01-01). 보내기, 답 받기, 파일과 포트 넘기기, 끊어짐, 이름으로 찾기까지. 두 프로세스 사이와 누가 보냈는지의 확인은 T4. 찾은 것은 RESEARCH R14 |
 | G4.3 | launchd. `launchd.plist`를 읽고, 서비스의 상태를 맡고, 켜고, 끝나면 다시 켠다. 옛 판에서 시작할지 새로 쓸지를 먼저 견준다 | launchd | G4.1 | T2(읽기와 상태), T4(켜기) | O-FR-8의 수용 기준 | T3까지 (2027-01-01). 새로 썼다(RESEARCH R15). `launchctl`도 있다. 진짜 프로세스를 켜고 끝나는 것을 아는 것은 T4. `Sockets`, `WatchPaths`, `QueueDirectories`, `RootDirectory`, `LaunchEvents`는 쓰는 서비스가 생길 때 한다 |
 | G4.4 | 가장 작은 이미지. dyld, libSystem, launchd, 시간대 자료(`/var/db/timezone/zoneinfo`), 첫 프로그램 | GalapagOS(`systems/image/`) | G2.7, G4.3 | T1, T4 | O-FR-4의 수용 기준. DSG에서 첫 프로그램이 글을 쓰고 끝난다 | DSX의 G1을 기다린다 |
-| G4.5 | 알림(`notifyd`)과 기록, 그다음 설정(`cfprefsd`), 붙여넣기(`pboard`), 글꼴 서비스 | launchd, Libsystem(대역 바꾸기) | G4.2 | T2, T3, T4 | libSystem의 대역이 하나씩 진짜로 바뀐다 | |
+| G4.5 | 알림(`notifyd`)과 기록, 그다음 설정(`cfprefsd`), 붙여넣기(`pboard`), 글꼴 서비스 | launchd, Libsystem(대역 바꾸기) | G4.2 | T2, T3, T4 | libSystem의 대역이 하나씩 진짜로 바뀐다 | 알림은 T3까지 (2027-01-02). Apple의 Libnotify와 `notifyd`를 지었고, 시험대의 한 프로그램 안에서 launchd가 켜고 알림이 오간다. 두 프로세스 사이와 파일 지켜보기는 T4. 찾은 것은 RESEARCH R16. 다음은 `cfprefsd` |
 
 ### G5 Foundation
 
@@ -133,7 +133,7 @@ G7부터는 차례가 가까워질 때 위와 같은 표로 나눈다. 지금 �
 |---|---|
 | Q1 | 처음에 돌릴 macOS 앱 다섯 개. 이것이 AppKit에서 먼저 채울 부분을 정한다 |
 | Q2 | UIKit을 WinObjC에서 시작할지. MIT이고 Objective-C이지만 2022년에 멈췄으므로 코드를 먼저 검토해야 한다 |
-| Q3 | 배포할 블록 런타임. libclosure의 소스에는 사용을 허락하는 글이 없다(RESEARCH R4). 표시가 분명한 swift-corelibs-libdispatch의 것을 쓰자는 제안이 있다. ABI 차이를 먼저 보아야 한다 |
+| Q3 | **정했다(2027-01-02, BREW).** 블록 런타임은 swift-corelibs-libdispatch의 `src/BlocksRuntime`을 쓰고, 문제가 될 만한 곳에는 기능을 더한다. libclosure의 소스에는 사용을 허락하는 글이 없다(RESEARCH R4). 더한 것과 시험하지 못한 것은 RESEARCH R12에 있다 |
 | Q4 | CFNetwork를 무엇에서 시작할지. darling-cfnetwork는 쓸 수 없다(RESEARCH R3). Apple이 공개한 CFNetwork-129.20과 새로 쓴 것을 합치자는 제안이 있다 |
 | Q5 | ARM 코드 번역을 어느 레포가 맡는가. 격리 칸에 맞춰야 하므로 DSX의 일일 수 있다 |
 | Q7 | launchd, `notifyd`, `logd`를 고정된 바탕에 둘 것인가. 짝인 라이브러리(libxpc 등)가 libSystem 안에 있어 그쪽을 제안한다(RESEARCH R6). DSX의 INTENT D14는 "시스템 서비스" 계층에 두었다 |
