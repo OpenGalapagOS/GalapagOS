@@ -42,6 +42,7 @@ flowchart TB
 
 - `scripts/sources.py`가 고정한 commit을 받고, commit과 파일과 태그를 확인한다. 받은 소스는 레포에 넣지 않는다.
 - `prepare`가 넘겨줄 수 없는 파일을 빼고 `patches/<이름>/`의 패치를 대어 `build/src/`에 놓는다.
+- `systems/build.py`가 우리 레포를 고정한 commit으로 짓고, 파일을 `build/system/<프로세서>/root`의 제자리에 놓는다. 파일마다 어느 부품의 것인지와 해시를 적고, 두 부품이 같은 자리에 다른 파일을 내면 멈춘다.
 - 다른 레포(Libsystem 등)와 DSX는 여기서 고정한 판을 받아 쓴다. 우리 레포는 이 레포의 commit 하나를 고정해 받고, `prepare`에 자기 `patches/`와 놓을 자리를 알려 준다(`--patches`, `--into`). 지금 DSX에는 자기 판이 따로 있고, `sources.py dsx`가 둘이 같은지 본다.
 - fork한 레포는 원본을 `sync` 브랜치로 받고, 거기에서 `develop`에 넣는다(INTENT D7). 이 레포는 그 레포의 commit을 고정한다.
 
@@ -186,7 +187,7 @@ systems/desktop/             데스크톱 환경(3.6)
 systems/image/               계층마다의 패키지와 이미지 만들기, 함께 도는 시험
 ```
 
-폴더는 첫 파일을 가져오는 변경이 만든다. 지금 있는 것은 `systems/versions.toml`이다.
+폴더는 첫 파일을 가져오는 변경이 만든다. 지금 있는 것은 `systems/versions.toml`, 부품을 짓는 `systems/build.py`, 그리고 `systems/base/Libsystem/`과 `systems/frameworks/Foundation/`이다.
 
 | 층의 폴더 | 들어오는 레포 |
 |---|---|
@@ -202,7 +203,7 @@ systems/image/               계층마다의 패키지와 이미지 만들기, �
 부품 하나의 것이 가는 자리:
 
 - **판:** `systems/versions.toml`. 공개 소스도, 우리 레포의 commit도 여기에 고정한다.
-- **짓는 순서와 이미지에 놓는 자리:** `systems/<층>/<레포>/`. 코드는 그 레포에 있고, 여기에는 그것을 불러 짓는 것과 다른 부품이 있어야 하는 시험만 둔다.
+- **짓는 순서와 이미지에 놓는 자리:** `systems/<층>/<레포>/`. 코드는 그 레포에 있고, 여기에는 그것을 불러 짓는 법(`part.toml`)과 다른 부품이 있어야 하는 시험만 둔다. 부품 레포의 `revision`은 그 레포를 혼자 지을 때의 판이고, 여기서 지을 때는 `systems/versions.toml`의 판만 쓴다.
 - **패치:** 우리 레포는 그 레포에서 고친다. fork하지 않고 여기서 바로 받아 쓰는 소스의 패치만 `patches/<이름>/`에 둔다. 바탕의 패치는 바탕을 짓는 Libsystem 레포가 갖는다.
 
 앱은 `apps/<이름>/`에 둔다. 바탕화면, 앱 막대, 홈 화면처럼 시스템의 화면인 것은 앱이 아니라 `systems/desktop/`이다.

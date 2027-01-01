@@ -33,6 +33,7 @@ PATCHES = ROOT / "patches"
 FIELDS = {"name": str, "group": str, "url": str, "tag": str, "commit": str,
           "manifest": bool, "licence": str, "role": str}
 
+LAYERS = ("base", "services", "graphics", "media", "frameworks", "desktop")
 
 # Apple's corecrypto is in XNU's repository under this licence, which forbids handing on
 # what is made with it.
@@ -56,7 +57,14 @@ def load(path=ROOT / "systems" / "versions.toml"):
             raise PinError(f"bad or duplicate name: {s['name']}")
         seen.add(s["name"])
         s.setdefault("folders", "")
-    for s in [data["manifest"], *data["source"]]:
+    parts = set()
+    for s in data.setdefault("part", []):
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+", s["name"]) or s["name"] in parts:
+            raise PinError(f"bad or duplicate part: {s['name']}")
+        parts.add(s["name"])
+        if s["layer"] not in LAYERS:
+            raise PinError(f"{s['name']}: no such layer: {s['layer']}")
+    for s in [data["manifest"], *data["source"], *data["part"]]:
         if not re.fullmatch(r"[0-9a-f]{40}", s["commit"]):
             raise PinError(f"{s.get('name', 'manifest')}: commit must be a full SHA-1")
         if not s["url"].startswith("https://"):

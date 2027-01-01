@@ -59,6 +59,7 @@ uv run --no-project python scripts/sources.py fetch      # 고정한 소스를 .
 uv run --no-project python scripts/sources.py verify     # 고정한 것과 같은지 확인합니다
 uv run --no-project python scripts/sources.py evidence   # Apple의 macOS 26.5 목록에 있는지 확인합니다
 uv run --no-project python scripts/sources.py prepare    # 지을 수 있게 build/src/ 에 복사합니다
+uv run --no-project python systems/build.py              # 지금 있는 부분을 짓고 시스템의 자리에 놓습니다
 bash scripts/test.sh                                     # 네트워크 없이 도는 시험입니다
 ```
 
@@ -67,8 +68,9 @@ bash scripts/test.sh                                     # 네트워크 없이 �
 
 | 자리 | 하는 일 |
 |---|---|
-| `systems/` | 운영체제. 층마다 폴더 하나입니다. 지금은 고정한 판만 있습니다 |
-| `systems/versions.toml` | 모든 소스의 고정된 판. 판을 적는 곳은 여기 하나입니다 |
+| `systems/` | 운영체제. 층마다 폴더 하나입니다. 부분을 짓는 법은 `systems/<층>/<부분>/part.toml` 에 있습니다 |
+| `systems/build.py` | 고정한 commit으로 부분을 짓고 파일을 시스템의 자리에 놓습니다 |
+| `systems/versions.toml` | 모든 소스와 우리 부분의 고정된 판. 판을 적는 곳은 여기 하나입니다 |
 | `scripts/sources.py` | 소스를 받고, 확인하고, 패치합니다 |
 | `scripts/test.sh` | `scripts/tests/` 의 시험을 돌립니다 |
 

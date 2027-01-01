@@ -362,3 +362,24 @@ commit = "cd8d8ad0019e4e291906b311e0d25d7039cddc9c"
 manifest = false
 licence = "Apache-2.0 WITH Swift-exception"
 role = "the Swift runtime and standard library; that it is 6.3 is known, the .2 is a guess"
+
+# The parts of GalapagOS that have a repository of their own. systems/build.py builds them in this order. Each
+# repository also pins what it builds with, for when it is built alone. Here only these count.
+
+[[part]]
+name = "launchd"
+layer = "services"
+url = "https://github.com/OpenGalapagOS/launchd"
+commit = "7771b2cf9c1a9344ca02e55df8e7e09c9aaa3798"
+
+[[part]]
+name = "Libsystem"
+layer = "base"
+url = "https://github.com/OpenGalapagOS/Libsystem"
+commit = "c52c1047d0edf0f16175a9718750a0707b3a9a1b"
+
+[[part]]
+name = "Foundation"
+layer = "frameworks"
+url = "https://github.com/OpenGalapagOS/Foundation"
+commit = "5855ea251fa35c6967799c6c40bf2e2bea3890fc"
