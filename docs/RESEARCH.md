@@ -340,3 +340,25 @@ GPL이 붙은 파일은 셋 가운데 어디에도 없다. ICU의 LICENSE에는 
 - **측정값을 어느 단위로 보일지는 추측이 섞여 있다.** 단위의 값은 swift-corelibs-foundation의 것이다. 쓰임새(길, 날씨)에 따라 단위를 고르는 규칙은 macOS와 견주지 않았다 [추론].
 - **libxml2가 바깥 파일을 읽는 길은 프로그램에 하나뿐이다.** `NSXMLParser`가 허락하지 않은 파일을 막으려면 그 하나에 끼어들어야 한다. libxml2는 바깥 파일을 읽을 때 새 문맥을 만들고 처음에는 기본 함수를 넣어 두므로, 문맥의 함수로 누구의 것인지 알아볼 수 없다. 시험이 그 구멍을 찾았다. 지금은 일하는 중인 파서의 목록에서 찾는다.
 - **Apple의 zlib은 1.2.12에 자기 어셈블리를 더한 것이다.** 더한 부분(`AddOn`)은 쓰지 않는다. 내보내는 이름은 Apple의 목록과 같다.
+
+## R13. Darling에서 얻을 수 있는 macOS의 모양 (2027-01-01)
+
+질문: Darling은 최신 macOS처럼 그릴 수 있는가. 우리는 무엇을 새로 그려야 하는가.
+
+방법: darling-cocotron `2fa4fb3`(2027-01-01)의 소스를 읽고, 우리 AppKit의 `excluded.txt`와 견주었다. 지어서 그려 보지 않았다.
+
+결과: 컨트롤은 많이 그려져 있고, 메뉴와 창은 옛 모양이며, 유리는 없다.
+
+- **macOS 27의 모양은 파일 하나다.** `AppKit/NSInterfacePart/NSRoundedGraphicsStyle.m`(1,081줄)이 `NSGraphicsStyle`을 이어받아 컨트롤을 다시 그린다. 설정 `DarlingControlLook`이 `rounded`일 때만 쓰이고, 기본은 10.14의 모양이다. 우리 fork의 `develop`(원본 `031a7ef`)에는 아직 없다.
+- **그 파일의 수치는 잰 것과 짐작이 섞여 있다.** 머리말은 macOS 27.0.1과 27.3의 컨트롤 그림을 픽셀로 쟀다고 적는다. 재지 못한 곳에는 `GUESS`라고 적었고, 그 낱말이 21번 나온다.
+- **다시 그리지 않은 것은 10.14의 모양으로 나온다.** 메뉴와 메뉴 막대, 스크롤 막대, 분할선이 그렇다.
+- **창의 틀도 10.14다.** `NSThemeFrame.m`의 제목 표시줄은 높이가 22이고, 주석은 macOS 26에서 32라고 적는다. 27의 값은 적혀 있지 않다.
+- **유리는 그리지 않는다.** `NSGlassEffectView.m`의 주석이 그렇게 말한다. `NSVisualEffectView.m`은 창의 배경색 하나로 칠한다.
+- **라이선스:** `NSRoundedGraphicsStyle.m`에는 저작권 줄만 있고 허락하는 글이 없다. GPL 표시도 없으므로 레포의 `LICENSE`(MIT)를 따르는 것으로 본다. `NSAppearance.m`, `NSVisualEffectView.m`, `NSMenuItemCell.m`, `NSWindowTabGroup.m`, `NSCatalogColor.m`, `NSDynamicNamedColor.m`, `CGStyle.m`, `CABackdropLayer.m`, `CAFilter.m`, `CALayerRender.m`은 GPL-3.0이다.
+- **기호 그림:** 원본은 SF Symbols의 이름에 Adwaita와 Tabler의 아이콘을 잇는다(`AppKit/SystemSymbols/`). Tabler는 MIT이고, Adwaita는 LGPL-3.0과 CC-BY-SA-3.0 가운데 하나를 고르게 한다. 우리 fork에도 들어 있으므로 배포하기 전에 C4와 맞는지 정해야 한다.
+
+창 뒤가 비치는 효과는 GalapagOS만으로 만들 수 없다 [추론]. 창 하나가 호스트의 창 하나이므로(INTENT D4) 뒤에 무엇이 있는지는 호스트만 안다.
+
+확인하지 않은 것: 눌리거나 바뀔 때의 애니메이션이 macOS 27과 같은지, iOS의 모양.
+
+결정: INTENT D14, ARCHITECTURE §8.

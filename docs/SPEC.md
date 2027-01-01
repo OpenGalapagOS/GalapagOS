@@ -139,11 +139,11 @@ CoreAudio, AudioToolbox, CoreMedia, CoreVideo, VideoToolbox, AVFoundation을 새
 - 근거: INTENT D5
 
 ### O-FR-17 데스크톱 환경 (`Draft`)
-macOS, iPadOS, iOS의 데스크톱 환경과 앱 런처를 우리 디자인으로 만든다. ARCHITECTURE §5의 세 약속만 부른다.
+macOS, iPadOS, iOS의 데스크톱 환경과 앱 런처를 만든다. 모양은 O-FR-21을 따르고, ARCHITECTURE §5의 세 약속만 부른다.
 
 - 수용 기준: DE의 실행 파일이 세 약속을 주는 라이브러리 말고는 WindowServer와 커널의 기호를 쓰지 않는다.
 - 수용 기준: DE마다 앱 런처가 뜨고, 거기에서 앱을 열 수 있다.
-- 근거: INTENT D9. DSX G-FR-8
+- 근거: INTENT D9, D14. DSX G-FR-8
 
 ### O-FR-18 Apple 서버 기능은 없다 (`Draft`)
 iCloud, App Store, 푸시처럼 Apple 서버에 묶인 기능은 만들지 않는다.
@@ -168,6 +168,15 @@ GalapagOS의 배포물은 ARCHITECTURE §7의 계층마다 패키지 하나다. 
 - 수용 기준: 다른 계층의 서비스에 보내는 Mach와 XPC 메시지도 같은 방법으로 센다.
 - 수용 기준: 계층 하나를 공개 API만 가진 시험용 대역으로 바꾸어도 나머지 계층의 시험이 통과한다. 대역은 우리가 쓴 것이다.
 - 근거: INTENT D13. DSX G-FR-9
+
+### O-FR-21 모양은 macOS를 따른다 (`Draft`)
+컨트롤, 메뉴, 창의 모양과 움직임은 macOS 한 판(지금은 27)의 것과 같다. INTENT D14의 표가 우리 것으로 하라고 적은 것은 다르다.
+
+- 수용 기준: 컨트롤, 메뉴, 창마다 크기, 간격, 모서리, 색, 애니메이션 시간의 수치가 적혀 있고, 밝은 모양과 어두운 모양에서 우리가 그린 것이 그 수치와 맞는다.
+- 수용 기준: 수치마다 어느 macOS 판에서 어떻게 얻었는지 적혀 있다. 재지 못한 것은 짐작이라고 적혀 있다.
+- 수용 기준: 앱과 사용자가 다른 macOS 판의 모양을 고르는 설정이 없다.
+- 수용 기준: 데스크톱 환경의 로고, 아이콘 그림, 배경화면이 모두 우리가 그린 것이거나 라이선스가 확인된 것이다.
+- 근거: INTENT D14
 
 ## 5. 비기능
 
@@ -219,10 +228,11 @@ GalapagOS의 배포물은 ARCHITECTURE §7의 계층마다 패키지 하나다. 
 | O-FR-14 | iOS 앱 | D1, D5 | UIKit | `Draft` |
 | O-FR-15 | Metal | D5 | Indium | `Draft` |
 | O-FR-16 | 소리와 영상 | D5 | AVFoundation | `Draft` |
-| O-FR-17 | 데스크톱 환경 | D9 | Desktop | `Draft` |
+| O-FR-17 | 데스크톱 환경 | D9, D14 | Desktop | `Draft` |
 | O-FR-18 | Apple 서버 기능은 없다 | D1 | 모두 | `Draft` |
 | O-FR-19 | 계층마다 따로 설치한다 | D13 | GalapagOS | `Draft` |
 | O-FR-20 | 계층은 공개 API로만 만난다 | D13 | 모두 | `Draft` |
+| O-FR-21 | 모양은 macOS를 따른다 | D14 | AppKit, OpenSwiftUI, Desktop | `Draft` |
 | O-NFR-1 | 라이선스 | C4, C5, D10 | 모두 | `Draft` |
 | O-NFR-2 | Apple의 파일이 없다 | C3 | 모두 | `Draft` |
 | O-NFR-3 | 이름과 상표 | C7, D11 | 모두 | `Draft` |
