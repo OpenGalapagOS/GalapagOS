@@ -79,7 +79,7 @@ arm64로 짓고 arm64e(포인터 서명)로는 짓지 않는다. 다른 회사�
 |---|---|---|---|---|---|---|
 | G4.1 | libxpc의 자료형. 사전, 배열, 문자열, 숫자, 자료와 복사, 비교, 설명, 바이트로 적고 읽기 | launchd, Libsystem(대역 바꾸기) | G2.0 | T1, T2, T3 | 공개된 API의 자료형 함수가 모두 있고, 적은 것을 읽으면 처음과 같다. 깨진 바이트는 거절한다 | T3까지 (2026-12-30). 파일과 공유 메모리를 담은 값은 T4 |
 | G4.2 | libxpc의 연결. Mach 메시지와 libdispatch 위에서 묻고 답한다 | launchd | G4.1 | T3(두 끝을 한 프로세스에서), T4 | 서비스와 앱이 메시지를 주고받고, 한쪽이 끝나면 다른 쪽이 안다 | T3까지 (2027-01-01). 보내기, 답 받기, 파일과 포트 넘기기, 끊어짐, 이름으로 찾기까지. 두 프로세스 사이와 누가 보냈는지의 확인은 T4. 찾은 것은 RESEARCH R14 |
-| G4.3 | launchd. `launchd.plist`를 읽고, 서비스의 상태를 맡고, 켜고, 끝나면 다시 켠다. 옛 판에서 시작할지 새로 쓸지를 먼저 견준다 | launchd | G4.1 | T2(읽기와 상태), T4(켜기) | O-FR-8의 수용 기준 | |
+| G4.3 | launchd. `launchd.plist`를 읽고, 서비스의 상태를 맡고, 켜고, 끝나면 다시 켠다. 옛 판에서 시작할지 새로 쓸지를 먼저 견준다 | launchd | G4.1 | T2(읽기와 상태), T4(켜기) | O-FR-8의 수용 기준 | T3까지 (2027-01-01). 새로 썼다(RESEARCH R15). `launchctl`도 있다. 진짜 프로세스를 켜고 끝나는 것을 아는 것은 T4. `Sockets`, `WatchPaths`, `QueueDirectories`, `RootDirectory`, `LaunchEvents`는 쓰는 서비스가 생길 때 한다 |
 | G4.4 | 가장 작은 이미지. dyld, libSystem, launchd, 시간대 자료(`/var/db/timezone/zoneinfo`), 첫 프로그램 | GalapagOS(`systems/image/`) | G2.7, G4.3 | T1, T4 | O-FR-4의 수용 기준. DSG에서 첫 프로그램이 글을 쓰고 끝난다 | DSX의 G1을 기다린다 |
 | G4.5 | 알림(`notifyd`)과 기록, 그다음 설정(`cfprefsd`), 붙여넣기(`pboard`), 글꼴 서비스 | launchd, Libsystem(대역 바꾸기) | G4.2 | T2, T3, T4 | libSystem의 대역이 하나씩 진짜로 바뀐다 | |
 
