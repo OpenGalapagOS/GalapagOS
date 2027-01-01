@@ -340,3 +340,24 @@ GPL이 붙은 파일은 셋 가운데 어디에도 없다. ICU의 LICENSE에는 
 - **측정값을 어느 단위로 보일지는 추측이 섞여 있다.** 단위의 값은 swift-corelibs-foundation의 것이다. 쓰임새(길, 날씨)에 따라 단위를 고르는 규칙은 macOS와 견주지 않았다 [추론].
 - **libxml2가 바깥 파일을 읽는 길은 프로그램에 하나뿐이다.** `NSXMLParser`가 허락하지 않은 파일을 막으려면 그 하나에 끼어들어야 한다. libxml2는 바깥 파일을 읽을 때 새 문맥을 만들고 처음에는 기본 함수를 넣어 두므로, 문맥의 함수로 누구의 것인지 알아볼 수 없다. 시험이 그 구멍을 찾았다. 지금은 일하는 중인 파서의 목록에서 찾는다.
 - **Apple의 zlib은 1.2.12에 자기 어셈블리를 더한 것이다.** 더한 부분(`AddOn`)은 쓰지 않는다. 내보내는 이름은 Apple의 목록과 같다.
+
+## R12. 두 블록 런타임의 ABI 견주기 (2027-01-01)
+
+질문: 라이선스가 분명한 swift-corelibs-libdispatch의 블록 런타임을 쓰면, libclosure로 지어진 이미 빌드된 앱에 무엇이 달라지는가(Q3, G2.5).
+
+방법: libclosure-96(`3668b08`)과 swift-corelibs-libdispatch `swift-6.4.4-RELEASE`(`024805a`)의 `src/BlocksRuntime`를 읽고 견주었다. noescape 블록은 LLVM main(`fe40465`)의 `clang/lib/CodeGen/CGBlocks.cpp`에서 확인했다. 코드는 옮기지 않았다.
+
+결과: 핵심 ABI는 같고, 차이는 기본으로 꺼진 기능과 포인터 서명에 있다.
+
+- **같은 것:** `Block_layout`과 descriptor의 모양, flag 24번부터 31번까지의 값(libclosure `Block_private.h:240-247`, swift `Block_private.h:29-36`), 핵심 export와 `_Block_tryRetain`이 같다.
+- **libclosure에만 있는 flag 셋:** inline layout(21번), 작은 descriptor(22번), noescape(23번)이다(libclosure `Block_private.h:231-239`). swift 쪽에는 21번부터 23번까지가 비어 있다(swift `Block_private.h:26-37`).
+- **noescape 블록은 swift 쪽에서도 그대로 동작한다.** 캡처가 있는 블록이 밖으로 나가지 않으면 clang은 스택에 두면서도 isa를 `_NSConcreteGlobalBlock`으로 하고 `BLOCK_IS_NOESCAPE`와 `BLOCK_IS_GLOBAL`을 늘 같이 붙인다(`CGBlocks.cpp:576-577`, `800-821`). swift 쪽 `_Block_copy`는 global이면 같은 포인터를 돌려주고(swift `runtime.c:353-367`), `_Block_release`는 아무것도 하지 않는다(swift `runtime.c:510-515`). libclosure도 noescape를 따로 보지 않고 global로 처리한다(libclosure `runtime.cpp:873-880`, `1013-1014`).
+- **작은 descriptor는 clang이 만들지 않는다.** `CGBlocks.cpp`에는 그 flag를 붙이는 자리가 없고 descriptor는 늘 큰 형태다(`CGBlocks.cpp:137-150`, `810-821`). libclosure에서도 켜는 매크로가 레포 안에 없어 기본은 꺼져 있다(libclosure `Block_private.h:233-236`). swift 쪽은 descriptor를 늘 큰 형태로 읽으므로(swift `runtime.c:290-306`), 작은 descriptor로 지어진 앱이 있으면 깨진다. 그런 앱이 있는지는 확인하지 않았다 [추론].
+- **포인터 서명:** libclosure는 isa와 invoke, helper를 서명해 다루고 복사할 때 다시 서명한다(libclosure `Block_private.h:69`, `runtime.cpp:896-915`). swift 쪽에는 서명이 전혀 없다(swift `Block_private.h:42-60`). 서명된 포인터를 담은 앱(arm64e)을 swift 쪽 런타임에 올리면 어떻게 되는지는 확인하지 않았다.
+- **swift 쪽에만 있는 이름:** `_Block_use_GC`, `_Block_use_GC5`, `_Block_copy_collectable`, `_Block_use_RR`가 있다(swift `Block_private.h:213-239`). 옛 쓰레기 수집용이라 이미 빌드된 앱이 부를 일은 없을 것으로 본다 [추론].
+- **assign과 dispose:** libclosure는 GC 훅을 거치지 않고, swift 쪽은 GC가 켜졌을 때만 거친다(swift `runtime.c:357-364`, `516-524`). GC를 켜지 않으면 동작이 같다.
+
+결론: swift 쪽 런타임을 쓰면 이미 빌드된 앱에 생기는 차이는, 작은 descriptor나 서명된 포인터를 담은 앱에서만 나타난다. clang이 만드는 보통의 블록(global, stack, malloc, noescape)은 같은 뜻으로 읽히고 같은 동작을 한다. Q3에는 swift 쪽을 쓰는 것으로 답할 수 있다. 단 arm64e 앱을 받을지는 따로 정해야 한다.
+
+확인하지 않은 것: 작은 descriptor로 지어진 앱이 실제로 있는지, 서명된 포인터를 swift 쪽 런타임이 어떻게 다루는지.
+
