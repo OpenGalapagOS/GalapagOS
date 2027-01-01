@@ -121,8 +121,8 @@ flowchart TB
 
 | 층 | 하는 일 | Apple 공개 코드 | 같은 API | 참고할 레포 | 방법 |
 |---|---|---|---|---|---|
-| 바탕화면, 앱 막대, 앱 목록, 메뉴 막대 | 게스트 바탕화면 모드에서만 필요 | 비공개 | 해당 없음(앱이 부르지 않음) | ravynOS의 SysApps (표시 없음), [helloSystem](https://github.com/helloSystem) (GPL-2.0 등) | 우리 디자인으로 새로 |
-| 파일 관리자 | 파일 보기와 옮기기 | 비공개 | 해당 없음 | 위와 같음 | 우리 디자인으로 새로 |
+| 바탕화면, 앱 막대, 앱 목록, 메뉴 막대 | 게스트 바탕화면 모드에서만 필요 | 비공개 | 해당 없음(앱이 부르지 않음) | ravynOS의 SysApps (표시 없음), [helloSystem](https://github.com/helloSystem) (GPL-2.0 등) | 새로. 모양은 §8 |
+| 파일 관리자 | 파일 보기와 옮기기 | 비공개 | 해당 없음 | 위와 같음 | 새로. 모양은 §8 |
 
 ## 4. 레포
 
@@ -142,7 +142,7 @@ flowchart TB
 | [CoreServices](https://github.com/OpenGalapagOS/CoreServices) | LaunchServices, UniformTypeIdentifiers, Security, SystemConfiguration, mDNSResponder, IOKit의 앱 쪽 | 앱이 시스템에 묻는 일 | 새로. Security, SystemConfiguration, mDNSResponder, IOKit은 Apple 공개 소스에 패치 | G7. IOKit은 G6 |
 | [launchd](https://github.com/OpenGalapagOS/launchd) | launchd, libxpc, `cfprefsd`, `pboard`, 알림과 기록과 글꼴 서비스, 그리고 이 서비스에 말하는 라이브러리 | 모두 launchd가 켜고 XPC로 말함 | 새로. launchd는 옛 판에서 시작할 수 있음(RESEARCH R7) | G4 |
 | [Indium](https://github.com/OpenGalapagOS/Indium) | Metal, MetalKit, 셰이더 번역 | 원본의 이름을 쓰되 Metal과 맞게 첫 글자를 대문자로 | indium의 fork | DSX의 `subsystems/dsg/metal`에 있는 것을 옮김 |
-| [Desktop](https://github.com/OpenGalapagOS/Desktop) | 바탕화면, 앱 막대, 앱 목록, 메뉴 막대, 파일 관리자, 설정, iPadOS와 iOS의 홈 화면 | 우리 디자인의 프로그램들 | 새로 | 마지막 |
+| [Desktop](https://github.com/OpenGalapagOS/Desktop) | 바탕화면, 앱 막대, 앱 목록, 메뉴 막대, 파일 관리자, 설정, iPadOS와 iOS의 홈 화면 | 시스템의 화면을 그리는 프로그램들 | 새로 | 마지막 |
 
 레포는 모두 만들어 두었다(2026-12-30 소유자). 새로 쓰는 레포에는 README에 적은 역할과 경계만 있고 코드는 없다. 표의 단계는 쓰기 시작하는 때다.
 
@@ -268,3 +268,29 @@ Accelerate와 IOSurface는 어느 계층에도 기대지 않는 공개 API이므
 | 계층 하나를 우리가 쓴 대역으로 바꾸어도 나머지가 시작하고 자기 시험을 통과하는가 | GalapagOS, `systems/image/` |
 | 패키지를 뺐다가 넣으면 이미지가 처음과 같은가(O-FR-19) | GalapagOS, `systems/image/` |
 | Apple의 것을 끼웠을 때 없는 기호가 무엇인가, 앱과 데이터가 그대로인가 | DSX. Apple의 파일이 있는 사용자의 컴퓨터에서만 할 수 있다 |
+
+## 8. 모양
+
+무엇을 macOS와 같게 하고 무엇을 우리 것으로 하는지는 INTENT D14에 있다. 여기에는 그것을 어디서 얻고 어떻게 따라가는지를 적는다. 원본은 darling-cocotron `2fa4fb3`이고, 확인한 것은 RESEARCH R13에 있다.
+
+| 부분 | 원본에 있는 것 | 할 일 | 단계 |
+|---|---|---|---|
+| 버튼, 체크 상자, 스위치, 슬라이더, 글 상자, 탭, 표의 머리, 진행 막대 | macOS 27의 모양(`NSRoundedGraphicsStyle.m`). 기본값은 10.14의 모양이다 | 받아서 쓰고 이것만 켠다. 짐작으로 그린 곳은 다시 잰다 | G7 |
+| 메뉴, 스크롤 막대, 분할선 | 10.14의 모양 | 27의 것을 재어 같은 클래스에 더한다 | G7 |
+| 제목 표시줄과 창 단추 | 10.14의 높이와 자리 | 27의 것을 재어 바꾼다 | G7 |
+| 밝은 모양과 어두운 모양(`NSAppearance`), 이름으로 찾는 색(`NSCatalogColor`), 메뉴 항목, 창의 탭, 반투명 뷰(`NSVisualEffectView`) | GPL-3.0 | 새로 쓴다. `NSAppearance`가 먼저다. 컨트롤을 그리는 코드가 이것에 묻는다 | G7 |
+| 그림자, 초점 고리(`CGStyle`) | GPL-3.0 | 새로 쓴다 | G6.1 |
+| 창 안에서 뒤를 흐리기 | 흐리는 코드(`CARenderer.m`)는 쓸 수 있다. 그것을 부르는 레이어와 필터(`CABackdropLayer`, `CAFilter`, `CALayerRender.m`)는 GPL-3.0이다 | 레이어와 필터를 새로 쓴다 | G6.5 |
+| 유리(`NSGlassEffectView`) | 그리지 않는다. 값만 담고 안의 뷰를 놓는다 | 흐리기 위에 새로 쓴다 | G7 |
+| 창 뒤의 다른 창이 비치는 효과 | 없다. 한 가지 색으로 칠한다 | DSX와 함께 정한다(PROJECT Q11). 그때까지는 한 가지 색이다 | G6.3 |
+| 데스크톱 환경 | 없다 | 새로 쓴다 | 마지막 |
+
+**모양을 정하는 곳은 하나다.** 원본의 컨트롤은 그릴 때마다 `NSGraphicsStyle`에 부탁하므로, 어느 모양인지 아는 코드는 그 클래스뿐이다. 이 경계를 지키고, 새로 쓰는 것도 수치를 그리는 코드 곳곳에 적지 않고 여기에 모은다. SwiftUI와 데스크톱도 같은 수치를 쓴다.
+
+**새 macOS가 나오면:**
+
+1. 목표를 올릴지는 소유자가 정한다(INTENT D2).
+2. 원본이 먼저 그렸는지 보고, 있으면 받는다.
+3. 남은 차이는 macOS가 그린 화면을 재어 수치로 적는다. macOS의 파일, 그림, 화면 사진은 레포에 넣지 않는다.
+4. 옛 수치를 새 수치로 바꾼다. 옛 모양을 설정으로 남기지 않는다.
+5. 견줄 그림을 우리가 그린 것으로 다시 만든다.
