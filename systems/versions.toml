@@ -292,9 +292,9 @@ url = "https://github.com/openssl/openssl"
 tag = "openssl-3.5.9"
 commit = "45e844fa2a14ec92d146bd8f5778ac130b6625fb"
 manifest = false
-folders = "crypto/sha include"
+folders = "crypto/aes crypto/bf crypto/cast crypto/des crypto/md2 crypto/md4 crypto/md5 crypto/modes crypto/rc2 crypto/rc4 crypto/ripemd crypto/sha include"
 licence = "Apache-2.0"
-role = "the digests under libcorecrypto and dyld; a branch with support until 2030"
+role = "the digests and ciphers under libcorecrypto, and the digests of dyld; a branch with support until 2030"
 
 # What Foundation's repository is made from. The versions are those of the Swift below.
 
