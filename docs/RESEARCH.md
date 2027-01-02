@@ -506,3 +506,44 @@ GPL이 붙은 파일은 셋 가운데 어디에도 없다. ICU의 LICENSE에는 
 - **그림 파일을 읽는 라이브러리는 이름이 겹치지 않게 Onyx2D 안에 둔다.** 앱이 자기 libpng를 갖고 오는 일이 흔하다.
 
 확인하지 않은 것: macOS가 그린 그림과 한 점씩 같은지(Apple의 것은 여기서 돌리지 않는다), 속도. libjpeg-turbo의 빠른 길(SIMD)은 아직 켜지 않았다.
+
+## R21. OpenGL(Q9) (2027-01-03)
+
+**물음:** `OpenGalapagOS/AppKit`의 원본이 OpenGL을 어디에서 쓰는지, Metal이나 Vulkan 위에 OpenGL을 올리는 공개 구현(Mesa/Zink, ANGLE, MGL 등)의 장단점과 라이선스는 어떠한지, 그리고 어느 레포가 OpenGL 층을 맡으면 좋은가.
+
+**방법:** `OpenGalapagOS/AppKit`(`87fd949`)을 읽기 전용으로 얕게 받아 `OpenGL`/`NSOpenGL`/`CGL` 참조를 훑고, 공개 프로젝트의 공식 문서와 저장소 라이선스를 확인했다.
+
+**AppKit 원본의 OpenGL 사용 자리 (`OpenGalapagOS/AppKit` 커밋 `87fd949`):**
+
+- **빌드 의존성:** `AppKit/CMakeLists.txt`(23, 50, 1053, 1204, 1268, 1308, 1352, 1396행)에서 `find_package(OpenGL REQUIRED)`와 `OpenGL` 라이브러리 링크를 요구한다. 주석상 호스트 `libGL`을 직접 링크하지 않고 GLVND 선호를 지정한다.
+- **AppKit 본체:**
+  - `AppKit/NSOpenGL/NSOpenGLContext.m`: `CGLCreateContext`, `CGLRetainContext`, `CGLReleaseContext`, `CGLDestroyWindow`, `CGLGetParameter`, `CGLSetParameter`, `CGLGetCurrentContext`, `CGLSetCurrentContext`, `CGLContextMakeCurrentAndAttachToWindow`, `CGLGetWindowForContext`, `CGLSetDrawableRefreshRate`, `CGLFlushDrawable` 호출.
+  - `AppKit/NSOpenGL/NSOpenGLPixelFormat.m`: `CGLChoosePixelFormat`, `CGLReleasePixelFormat`, `CGLDescribePixelFormat` 호출.
+  - `AppKit/NSOpenGL/NSOpenGLView.m`: `CGLLockContext`, `CGLGetCurrentContext`, `CGLUnlockContext` 호출.
+  - `AppKit/NSOpenGL/NSOpenGLPixelBuffer.m`, `NSOpenGLOptions.m`, `NSOpenGLDrawable.m`, `NSOpenGLLayer.m`(CMakeLists.txt 515행에 등록).
+  - `AppKit/NSApplication.m`(74~75, 2956, 2964, 2967행): 비공개 CGL 심볼 `_CGLBeginUnpacedFlushes`, `_CGLEndUnpacedFlushes` 선언 및 호출.
+- **CoreGraphics / QuartzCore / 백엔드:**
+  - `CoreGraphics/CGLPixelSurface.m`, `CGSubWindow.m`, `CGWindow.m`.
+  - `QuartzCore/CARenderer.m`, `CAWindowOpenGLContext.m`, `CALayerContext.m`, `CALayerDrawnMask.m`, `CAMetalDrawableGLProbe.h`, `CAMetalZeroCopy.h`.
+  - `AppKit/X11.backend/`(`X11Display.m`, `X11SubWindow.m`, `X11Window.{h,m}`), `AppKit/Wayland.backend/`(`WaylandDisplay.m`, `WaylandSubWindow.m`, `WaylandWindow.m` 및 `tests/` 아래 EGL/GL 테스트들).
+
+**Metal / Vulkan 위 OpenGL 구현 후보:**
+
+| 후보 | 라이선스 | 기반 / 지원 API | 특징 및 한계 |
+| --- | --- | --- | --- |
+| Mesa + Zink | 대부분 `MIT` (파일별 상이) | Vulkan 위 데스크톱 OpenGL 최대 4.6 (2026-12 기준 `Mesa 26.3.3`) | Vulkan이 있는 환경에서 가장 완전한 데스크톱 OpenGL. macOS/MoltenVK 위에서는 실험적이며 기능 제한. |
+| ANGLE | `BSD-3-Clause` | OpenGL ES 2.0/3.0/3.1 (Vulkan/Metal/D3D 백엔드) | ES/WebGL 중심이라 데스크톱 OpenGL(legacy 포함)을 직접 요구하는 macOS 앱 및 CGL 계층에는 범위가 부족. |
+| openglonmetal/MGL | `Apache-2.0` | Metal 위 OpenGL 4.6 / ES 3.x (SPIR-V 변환) | 라이선스가 본 프로젝트와 같으나 기능 시험 위주(conformance 미목표), 지오메트리 셰이더 등 Metal에 없는 기능 미완. |
+| metalsharp/WineMetalGL | `LGPL-3.0-or-later` (`2.1.0` 이하는 MIT) | Metal 위 OpenGL 1.0~4.6 / GLES 2.0~3.2 | GL-CTS 적합성 목표이나 `LGPL-3.0`이라 Apache-2.0 본체 직접 내장 시 주의 필요. |
+
+**1차 자료:**
+
+- `OpenGalapagOS/AppKit` (커밋 `87fd949`, 읽기 전용 확인): https://github.com/OpenGalapagOS/AppKit
+- Mesa 공식 홈(`26.3.3`), 라이선스 및 Zink 문서: https://mesa3d.org/ , https://docs.mesa3d.org/license.html , https://docs.mesa3d.org/drivers/zink.html
+- Google ANGLE 저장소: https://github.com/google/angle
+- openglonmetal/MGL 저장소: https://github.com/openglonmetal/MGL
+- metalsharp/WineMetalGL 저장소: https://github.com/metalsharp/WineMetalGL
+
+확인하지 않은 것: 실제 배포된 macOS 앱들이 OpenGL/CGL 중 몇 %나 legacy(2.1 compatibility) 대 core profile(3.2~4.1)을 부르는지, `AppKit`의 `_CGLBeginUnpacedFlushes` 실제 구현 위치, `GalapagOS` 안에서 `OpenGL.framework` 전담 레포를 따로 둘지 기존 `QuartzCore`/`CoreGraphics` 주변에 둘지에 대한 의존성 그래프 검증.
+
+**그래서 이렇게 하자:** OpenGL/CGL API(`OpenGL.framework`)는 AppKit과 CoreGraphics/QuartzCore가 공통으로 의존하므로 별도 `OpenGL` 계층으로 분리해 두는 편이 낫다. 백엔드는 Vulkan이 기본인 환경에서는 **Mesa/Zink(`MIT`)**를 우선 쓰고, Metal 직접 경로가 필요할 때는 라이선스가 맞는 **MGL(`Apache-2.0`)**의 아이디어를 참고하거나 보완하자(`ANGLE`은 ES 전용, `WineMetalGL`은 `LGPL-3.0` 제약).
