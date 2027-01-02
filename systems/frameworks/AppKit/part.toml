@@ -1,0 +1,18 @@
+# How systems/build.py builds AppKit. systems/base/Libsystem/part.toml says what the names in braces are.
+
+needs = ["Libsystem", "Foundation"]
+command = ["build.py", "build"]
+
+[environment]
+APPKIT_WORK = "{work}"
+APPKIT_PROCESSORS = "{processors}"
+APPKIT_GALAPAGOS = "{galapagos}"
+APPKIT_FOUNDATION = "{Foundation}"
+FOUNDATION_WORK = "{Foundation.work}"
+FOUNDATION_LIBSYSTEM = "{Libsystem}"
+
+[image]
+# It has copies of Foundation and the base too, of which nothing is taken a second time.
+root = "{work}/{processor}/root"
+licences = "{work}/licences"
+without = ["hello"]
