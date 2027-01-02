@@ -506,3 +506,37 @@ GPL이 붙은 파일은 셋 가운데 어디에도 없다. ICU의 LICENSE에는 
 - **그림 파일을 읽는 라이브러리는 이름이 겹치지 않게 Onyx2D 안에 둔다.** 앱이 자기 libpng를 갖고 오는 일이 흔하다.
 
 확인하지 않은 것: macOS가 그린 그림과 한 점씩 같은지(Apple의 것은 여기서 돌리지 않는다), 속도. libjpeg-turbo의 빠른 길(SIMD)은 아직 켜지 않았다.
+
+## R20. ARM64 코드를 x86_64에서 돌리는 번역기(Q5) (2027-01-03)
+
+**물음:** x86_64 호스트에서 arm64 macOS 및 iOS 앱의 코드를 실행하려면 어떤 동적 번역기/에뮬레이터가 적합하며, 라이선스, 내장 가능성, 16KiB 페이지, 메모리 순서(TSO), 포인터 서명(PAC), 빠르기 면에서 어떤 차이가 있는가.
+
+**방법:** 공개 저장소와 공식 문서를 확인했다. 후보를 실행 방향(ARM64 게스트 -> x86_64 호스트)으로 먼저 걸렀다.
+
+**방향이 맞지 않아 제외한 것:**
+
+- **FEX-Emu** (MIT, 2026년 9월 기준 `FEX-2609`, https://github.com/FEX-Emu/FEX , https://faun.dev/toolbox/box64-vs-fex-emu/ ): ARM64 Linux 호스트에서 x86/x86_64를 돌리는 방향이다.
+- **Box64** (MIT, 2026년 8월 기준 `v0.4.4`, https://faun.dev/toolbox/box64-vs-fex-emu/ ): ARM64/RISC-V/LoongArch 호스트에서 x86_64 Linux 바이너리를 돌리는 방향이다.
+
+**방향이 맞는 것 (ARM64 -> x86_64):**
+
+| 항목 | dynarmic | QEMU (TCG) | Unicorn Engine |
+| --- | --- | --- | --- |
+| 라이선스 | `0BSD` (Apache-2.0 호환) | `GPL-2.0` | `GPL-2.0` |
+| 확인한 판 | `v6.7.0` (`lioncash/dynarmic`, `azahar-emu/dynarmic`) | `11.2.0` (2026-12-16) | `2.1.4` (2025-09-09) |
+| 프로세스 내 내장 | 가능 (C++20 라이브러리, 호스트 주소 공간 공유 가능) | 부적합 (라이선스 제약, 별도 프로세스로만 사용) | 부적합 (GPL-2.0) |
+| 16KiB 페이지 | 사용자 정의 메모리 인터페이스(`fastmem_pointer`)로 대응 가능 (추정) | 지원 | `uc_ctl_set_page_size()`로 arm64 페이지 크기 지정 가능 (`v2.1.2`+) |
+| 메모리 순서(TSO) | x86_64 호스트는 ARM64보다 강한 TSO라 단순 로드/스토어 방향에서는 유리, exclusive monitor는 스펙 단순화됨 | 멀티스레드 TCG 및 16바이트 CAS(`CMPXCHG128`, QEMU 9.2 수정)로 원자 명령 처리 | QEMU 기반 |
+| 포인터 서명(PAC) | 기본 문서상 별도 지원 명시를 찾지 못함 (확인 못 함) | `FEAT_PAuth`, `FEAT_PAuth2`, `FEAT_FPAC` 등 지원 (`pauth-impdef=on`으로 QARMA5 대비 속도 개선) | QEMU 기반 (세부 옵션은 확인 못 함) |
+| 빠르기/특성 | 게임 에뮬레이터용 JIT라 가볍고 빠르나 FPSR 근사, 정렬 오류 트랩 미지원 등 스펙 일부 생략 | 범위는 가장 넓으나 QARMA5 기본 PAC 및 원자 명령 경합 시 느려짐 | 분석/후킹 친화적 API, 일반 실행용으로는 오버헤드 큼 |
+
+**1차 자료:**
+
+- dynarmic README 및 LICENSE: https://github.com/lioncash/dynarmic , https://github.com/x86sim/dynarmic/blob/x86sim/LICENSE.txt , https://github.com/azahar-emu/dynarmic
+- QEMU 릴리스 및 ARMv8/v9 TCG 문서: https://www.qemu.org/download/ , https://www.qemu.org/docs/master/system/arm/emulation.html
+- QEMU `pauth-impdef=on` 및 `CMPXCHG128` 성능 분석 (Linaro, 2025-01-14): https://www.linaro.org/blog/qemu-a-tale-of-performance-analysis/
+- Unicorn Engine 저장소 및 릴리스(`2.1.4`): https://github.com/unicorn-engine/unicorn , https://github.com/unicorn-engine/unicorn/releases
+
+확인하지 않은 것: `dynarmic`의 ARMv8.3 PAC/arm64e ABI 실제 동작, `GalapagOS` 실앱 워크로드에서의 `dynarmic` 대 `QEMU` 벤치마크, x86_64 Linux/macOS에서 16KiB 페이지 경계 보호 트랩의 정밀도.
+
+**그래서 이렇게 하자:** 본체에 내장하는 번역기는 라이선스가 맞는 `dynarmic`(`0BSD`)을 중심으로 검토하고, arm64e(PAC)나 스펙 검증 기준점은 별도 프로세스로 띄우는 `QEMU 11.2.0`(`pauth-impdef=on`)에 맡기자. `FEX-Emu`와 `Box64`는 실행 방향이 반대이므로 제외한다.
