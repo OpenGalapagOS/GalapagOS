@@ -377,6 +377,17 @@ licence = "FTL"
 role = "the outlines of letters, and lines made into shapes"
 
 [[source]]
+name = "harfbuzz"
+group = "drawing"
+url = "https://github.com/harfbuzz/harfbuzz"
+tag = "15.2.0"
+commit = "ed51d202cfd0c29372d3ee056eb0dc715688a410"
+manifest = false
+folders = "src"
+licence = "MIT-Modern-Variant"
+role = "which shapes of a font stand for a text, and where each goes"
+
+[[source]]
 name = "libpng"
 group = "drawing"
 url = "https://github.com/pnggroup/libpng"
@@ -398,6 +409,41 @@ folders = "src"
 licence = "IJG, BSD-3-Clause, Zlib"
 role = "JPEG files"
 
+# The fonts. Any other with these faces can take their place.
+
+[[source]]
+name = "inter"
+group = "drawing"
+url = "https://github.com/rsms/inter"
+tag = "v4.1"
+commit = "e3a3d4c57d5ecc01453a575621882a384c1995a3"
+manifest = false
+folders = "docs/font-files"
+licence = "OFL-1.1"
+role = "the letters of the system's own text"
+
+[[source]]
+name = "noto-cjk"
+group = "drawing"
+url = "https://github.com/notofonts/noto-cjk"
+tag = "Sans2.004"
+commit = "523d033d6cb47f4a80c58a35753646f5c3608a78"
+manifest = false
+folders = "Sans/SubsetOTF/KR"
+licence = "OFL-1.1"
+role = "Hangul, and what the system's font has no letters for"
+
+[[source]]
+name = "jetbrains-mono"
+group = "drawing"
+url = "https://github.com/JetBrains/JetBrainsMono"
+tag = "v2.304"
+commit = "cd5227bd1f61dff3bbd6c814ceaf7ffd95e947d9"
+manifest = false
+folders = "fonts/variable"
+licence = "OFL-1.1"
+role = "letters that all have one width"
+
 # The parts of GalapagOS that have a repository of their own. systems/build.py builds them in this order. Each
 # repository also pins what it builds with, for when it is built alone. Here only these count.
 
@@ -411,10 +457,16 @@ commit = "e408bedb1be27b1c7e84b58bb632e37950ae57fd"
 name = "Libsystem"
 layer = "base"
 url = "https://github.com/OpenGalapagOS/Libsystem"
-commit = "9cce825a4582610fd0642369cb55782821e649af"
+commit = "0bef27e24f2c10b8e6ddece19ec4a9b6e24cc0e4"
 
 [[part]]
 name = "Foundation"
 layer = "frameworks"
 url = "https://github.com/OpenGalapagOS/Foundation"
-commit = "7ed7df3dcde74b45e60981a303ab97eebd2a5863"
+commit = "89ddc46b2cacacac336d3d0a1ac99277eacb0c3e"
+
+[[part]]
+name = "AppKit"
+layer = "frameworks"
+url = "https://github.com/OpenGalapagOS/AppKit"
+commit = "51360d507a1adcfce9853b1ade7cd47242873be0"

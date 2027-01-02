@@ -31,7 +31,7 @@ DSX의 작업 계획 G2~G10을 그대로 따른다. 단계 번호는 DSX의 `PRO
 | G3 | Metal | Indium | O-FR-15 | 없음 | DSX의 `subsystems/dsg/metal`에 첫 부분이 있다 |
 | G4 | 첫 프로그램을 XNU 위에서 돌리기, launchd | launchd, GalapagOS(이미지) | O-FR-4, O-FR-8 | G2. 실행은 DSX의 G1 | 진행 중 |
 | G5 | CoreFoundation, Foundation, Combine | Foundation | O-FR-10 | G2(Swift 런타임 포함) | 진행 중 |
-| G6 | CoreGraphics, CoreText, Core Animation, WindowServer | AppKit, WindowServer, CoreServices(IOKit) | O-FR-11 | G3, G5 | 시작하지 않았다 |
+| G6 | CoreGraphics, CoreText, Core Animation, WindowServer | AppKit, WindowServer, CoreServices(IOKit) | O-FR-11 | G3, G5 | 진행 중 |
 | G7 | AppKit과 macOS 앱의 창 | AppKit, CoreServices, Foundation(CFNetwork), CoreImage(ImageIO), AVFoundation(AppKit이 쓰는 소리) | O-FR-9, O-FR-11, O-FR-12, O-FR-21 | G6, Q1 | 시작하지 않았다 |
 | G8 | UIKit, SwiftUI, iOS 앱 | UIKit, OpenSwiftUI | O-FR-13, O-FR-14 | G7, Q2 | 시작하지 않았다 |
 | G9 | x86 호스트에서 ARM 코드 번역 | Q5 | O-FR-14 | G4, Q5 | 시작하지 않았다 |
@@ -103,8 +103,8 @@ arm64로 짓고 arm64e(포인터 서명)로는 짓지 않는다. 다른 회사�
 | ID | 할 일 | 레포 | 기다리는 것 | 시험 | 끝난 것으로 보는 때 | 상태 |
 |---|---|---|---|---|---|---|
 | G3.1 | DSX의 `subsystems/dsg/metal`에 있는 것과 우리 Indium의 차이를 줄이고, 한 곳에서 짓는다 | Indium, DSX(PR) | 없음 | T1, 호스트의 소프트웨어 Vulkan | 첫 장면이 Indium 레포의 것으로 그려진다 | |
-| G6.0 | AppKit의 fork에 원본의 새 판을 받는다. macOS 27 모양의 컨트롤이 이때 들어온다(RESEARCH R13). 뺀 파일을 새로 쓰기 시작하면 받을 때 부딪히는 자리가 늘어나므로 G6.1보다 먼저 한다 | AppKit | 없음 | 그 레포의 `.github/scripts/tests/` | `develop`에 `NSRoundedGraphicsStyle.m`이 있고 GPL-3.0 파일이 없다. 새로 뺀 파일이 `excluded.txt`에 있다 | |
-| G6.1 | CoreGraphics가 메모리의 그림에 그린다. 원본에서 뺀 GPL-3.0 파일 가운데 여기에 필요한 것을 새로 쓴다 | AppKit | G5.2, G6.0 | T1, T3(그린 그림을 정해 둔 그림과 견줌) | 선, 면, 그림, 자르기, 겹치기가 맞게 그려진다. 창이 없어도 된다 | |
+| G6.0 | AppKit의 fork에 원본의 새 판을 받는다. macOS 27 모양의 컨트롤이 이때 들어온다(RESEARCH R13). 뺀 파일을 새로 쓰기 시작하면 받을 때 부딪히는 자리가 늘어나므로 G6.1보다 먼저 한다 | AppKit | 없음 | 그 레포의 `.github/scripts/tests/` | `develop`에 `NSRoundedGraphicsStyle.m`이 있고 GPL-3.0 파일이 없다. 새로 뺀 파일이 `excluded.txt`에 있다 | 끝났다 (2027-01-01) |
+| G6.1 | CoreGraphics가 메모리의 그림에 그린다. 원본에서 뺀 GPL-3.0 파일 가운데 여기에 필요한 것을 새로 쓴다 | AppKit | G5.2, G6.0 | T1, T3(그린 그림을 정해 둔 그림과 견줌) | 선, 면, 그림, 자르기, 겹치기가 맞게 그려진다. 창이 없어도 된다 | 끝났다 (2027-01-02). TIFF와 GIF 읽기, 암호가 걸린 PDF는 남았다 |
 | G6.2 | CoreText가 FreeType과 HarfBuzz로 글자를 놓는다. 한글을 처음부터 시험한다 | AppKit | G6.1 | T3 | 한글, 라틴 글자, 섞어 쓴 줄이 정해 둔 자리와 모양으로 나온다 | |
 | G6.3 | IOSurface와 SkyLight의 약속을 정한다. 앱, WindowServer, DSX 사이에 오가는 것의 목록이다 | WindowServer, DSX(함께) | 없음 | T2 | 약속이 문서와 생성된 코드로 있고, 양쪽의 시험값이 같다 | |
 | G6.4 | WindowServer. 창의 목록, 자리, 순서, 그림을 넘기기 | WindowServer | G6.3, G4.2 | T3, T4, T5 | 시험 프로그램의 창 하나가 호스트의 창 하나로 보인다 | |
