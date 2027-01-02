@@ -126,7 +126,8 @@ def verify_one(url, tag, commit, dest):
     git("fsck", "--full", "--no-dangling", cwd=dest)
     if dirty := git("status", "--porcelain", "--ignored", cwd=dest):
         raise PinError("files differ from the commit: " + dirty.splitlines()[0])
-    if (remote := tag_commit(url, tag)) != commit:
+    # A repository without tags is pinned by the commit alone.
+    if tag and (remote := tag_commit(url, tag)) != commit:
         raise PinError(f"tag {tag} is {remote} upstream, pinned {commit}")
 
 

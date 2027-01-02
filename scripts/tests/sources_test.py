@@ -111,6 +111,12 @@ class Verification(unittest.TestCase):
         with self.assertRaisesRegex(sources.PinError, "upstream"):
             self.verify()
 
+    def test_o_fr3_a_repository_without_tags_is_pinned_by_the_commit(self):
+        self.fetch()
+        sources.verify_one(str(self.up), "", self.commit, self.dest)
+        with self.assertRaisesRegex(sources.PinError, "checked out"):
+            sources.verify_one(str(self.up), "", "0" * 40, self.dest)
+
     def test_o_fr3_wrong_commit(self):
         self.fetch()
         other = self.add("two\n")

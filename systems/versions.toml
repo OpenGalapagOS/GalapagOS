@@ -412,15 +412,16 @@ role = "JPEG files"
 # The fonts. Any other with these faces can take their place.
 
 [[source]]
-name = "inter"
+name = "google-fonts"
 group = "drawing"
-url = "https://github.com/rsms/inter"
-tag = "v4.1"
-commit = "e3a3d4c57d5ecc01453a575621882a384c1995a3"
+url = "https://github.com/google/fonts"
+# This repository has no tags.
+tag = ""
+commit = "d50d12f162efc7bde4ce60f64b03949c56c9f317"
 manifest = false
-folders = "docs/font-files"
+folders = "ofl/inter ofl/arimo ofl/tinos ofl/cousine ofl/jetbrainsmono"
 licence = "OFL-1.1"
-role = "the letters of the system's own text"
+role = "Inter for the system's own text, three with the widths of Helvetica, Times and Courier, and one for code"
 
 [[source]]
 name = "noto-cjk"
@@ -432,17 +433,6 @@ manifest = false
 folders = "Sans/SubsetOTF/KR"
 licence = "OFL-1.1"
 role = "Hangul, and what the system's font has no letters for"
-
-[[source]]
-name = "jetbrains-mono"
-group = "drawing"
-url = "https://github.com/JetBrains/JetBrainsMono"
-tag = "v2.304"
-commit = "cd5227bd1f61dff3bbd6c814ceaf7ffd95e947d9"
-manifest = false
-folders = "fonts/variable"
-licence = "OFL-1.1"
-role = "letters that all have one width"
 
 # The parts of GalapagOS that have a repository of their own. systems/build.py builds them in this order. Each
 # repository also pins what it builds with, for when it is built alone. Here only these count.
