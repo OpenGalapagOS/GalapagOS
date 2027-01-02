@@ -363,6 +363,41 @@ manifest = false
 licence = "Apache-2.0 WITH Swift-exception"
 role = "the Swift runtime and standard library; that it is 6.3 is known, the .2 is a guess"
 
+# What draws, in AppKit's repository.
+
+[[source]]
+name = "freetype"
+group = "drawing"
+url = "https://github.com/freetype/freetype"
+tag = "VER-2-15-0"
+commit = "37515cf56ba3349656049edbed89ffc6f6466f2d"
+manifest = false
+folders = "include src docs"
+licence = "FTL"
+role = "the outlines of letters, and lines made into shapes"
+
+[[source]]
+name = "libpng"
+group = "drawing"
+url = "https://github.com/pnggroup/libpng"
+tag = "v1.6.59"
+commit = "cd952f49f95bb27154ae77dbb103032d95f6e580"
+manifest = false
+folders = "scripts"
+licence = "libpng-2.0"
+role = "PNG files"
+
+[[source]]
+name = "libjpeg-turbo"
+group = "drawing"
+url = "https://github.com/libjpeg-turbo/libjpeg-turbo"
+tag = "3.2.2"
+commit = "1c00544ba99ec151c3f4aa3c93c099f9079950cc"
+manifest = false
+folders = "src"
+licence = "IJG, BSD-3-Clause, Zlib"
+role = "JPEG files"
+
 # The parts of GalapagOS that have a repository of their own. systems/build.py builds them in this order. Each
 # repository also pins what it builds with, for when it is built alone. Here only these count.
 
