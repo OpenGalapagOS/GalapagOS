@@ -506,3 +506,21 @@ GPL이 붙은 파일은 셋 가운데 어디에도 없다. ICU의 LICENSE에는 
 - **그림 파일을 읽는 라이브러리는 이름이 겹치지 않게 Onyx2D 안에 둔다.** 앱이 자기 libpng를 갖고 오는 일이 흔하다.
 
 확인하지 않은 것: macOS가 그린 그림과 한 점씩 같은지(Apple의 것은 여기서 돌리지 않는다), 속도. libjpeg-turbo의 빠른 길(SIMD)은 아직 켜지 않았다.
+
+## R19. ImageIO가 쓸 수 있는 이미지 라이브러리 조사 (2027-01-02)
+
+**물음:** `CoreImage`의 `ImageIO`에서 PNG, JPEG, WebP, TIFF, AVIF, HEIC를 다룰 때 Apache-2.0과 함께 쓸 수 있는 라이브러리는 무엇인가.
+
+**조사 결과(1차 출처 기준):**
+
+| 형식 | 라이브러리 | 최신 버전(확인일) | 라이선스 | 출처 | 비고 |
+|---|---|---|---|---|---|
+| PNG | `libpng` | `v1.6.59` (2026-09-30) | `libpng-2.0` | https://github.com/pnggroup/libpng | `systems/versions.toml`에 이미 고정(`cd952f49f95bb27154ae77dbb103032d95f6e580`), zlib 필요 |
+| JPEG | `libjpeg-turbo` | `3.2.2` (2026-12-17) | `IJG`, `BSD-3-Clause`, `Zlib` | https://github.com/libjpeg-turbo/libjpeg-turbo | `systems/versions.toml`에 이미 고정(`1c00544ba99ec151c3f4aa3c93c099f9079950cc`) |
+| WebP | `libwebp` | `1.6.0` (2026) | `BSD-3-Clause` | https://github.com/webmproject/libwebp | PATENTS 파일에 별도 특허 허여 포함 |
+| TIFF | `libtiff` | `v4.7.2` (2026-07-03) | BSD 유사(`libtiff`) | https://gitlab.com/libtiff/libtiff | C 작성, BigTIFF 지원 |
+| AVIF | `libavif` | `v1.4.1` (2026-03-20) | `BSD-2-Clause` | https://github.com/AOMediaCodec/libavif | 디코더로 `dav1d` (`BSD-2-Clause`, `1.6.0`) 조합 가능 |
+| HEIC/HEIF | `libheif` | `1.23.5` (2026) | `LGPL-3.0+` | https://github.com/strukturag/libheif | 디코더 `libde265`도 `LGPL-3.0`, 정적 링크/내장 시 Apache-2.0과 양립 어려움 |
+
+**결론(3줄 이내):**
+PNG(`libpng v1.6.59`)와 JPEG(`libjpeg-turbo 3.2.2`)는 이미 `systems/versions.toml`에 고정되어 있어 그대로 재사용하면 됩니다. WebP(`libwebp`), TIFF(`libtiff`), AVIF(`libavif` + `dav1d`)는 모두 BSD 계열로 Apache-2.0과 함께 쓸 수 있습니다. HEIC용 `libheif`/`libde265`는 `LGPL-3.0`이므로 직접 내장하지 말고 별도 결정이 필요합니다(확인 못 함: macOS 빌드 통합 및 특허 검토).
